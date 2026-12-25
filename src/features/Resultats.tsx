@@ -6,7 +6,7 @@ import { consultations } from '../data/demo'
 import { CHOICES, cumulative, outcome, percentages, phase, total, withVote } from '../domain/tally'
 import type { Consultation, Tally } from '../domain/types'
 import { ReferenceIcon } from '../ui/brand'
-import { Badge, Button, Card, CHOICE_LABEL, date, DemoTag, LinkButton, Notice, num, PageHeader, Section } from '../ui/kit'
+import { Badge, Banner, Button, Card, CHOICE_LABEL, date, DemoTag, LinkButton, Notice, num, Section } from '../ui/kit'
 import { OUTCOME_TEXT } from './Consultations'
 
 // Modèles de REF-12 : données clés, diagramme circulaire avec légende, courbe d'évolution,
@@ -81,7 +81,7 @@ function Evolution({ c }: { c: Consultation }) {
           </g>
         ))}
         <path d={`${line} L${x(points.length - 1)} ${y(0)} L${L} ${y(0)} Z`} fill="var(--soft)" />
-        <path d={line} fill="none" stroke="var(--pour)" strokeWidth="2" strokeLinejoin="round" />
+        <path d={line} pathLength={1} className="draw" fill="none" stroke="var(--pour)" strokeWidth="2" strokeLinejoin="round" />
         {dots && points.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="var(--surface)" stroke="var(--pour)" strokeWidth="1.8" />)}
         <text x={L} y={H - 5} fontSize="10" fill="var(--ink3)">Jour 1</text>
         <text x={W - R} y={H - 5} fontSize="10" textAnchor="end" fill="var(--ink3)">Jour {points.length}</text>
@@ -153,25 +153,25 @@ export function Resultats() {
 
   return (
     <>
-      <PageHeader eyebrow="Résultats" title="Résultats des consultations" intro="Les chiffres, la façon dont ils sont calculés, et ce qu'ils ne permettent pas de dire.">
+      <Banner photo="panorama" position="70% 50%" eyebrow="Résultats" title="Les chiffres, et leurs limites." intro="Les chiffres, la façon dont ils sont calculés, et ce qu'ils ne permettent pas de dire.">
         <div><DemoTag label="Votes fictifs" /></div>
-      </PageHeader>
+      </Banner>
 
       <Notice title="Ce que ces résultats ne disent pas">
         Les participants ont choisi de répondre : ils ne forment pas un échantillon représentatif. Ces résultats décrivent leur avis, pas celui de la population française.
       </Notice>
 
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-3">
         {kpis.map(([value, label, icon]) => (
-          <div key={label} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
+          <li key={label} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4">
             <ReferenceIcon name={icon} />
             <div>
-              <dd className="num font-serif text-3xl leading-none font-medium text-ink">{value}</dd>
-              <dt className="mt-1 text-sm text-ink2">{label}</dt>
+              <p className="num font-serif text-3xl leading-none font-medium text-ink">{value}</p>
+              <p className="mt-1 text-sm text-ink2">{label}</p>
             </div>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       <div className="grid gap-5 lg:grid-cols-2">
         {list.map((c, i) => <ResultCard key={c.id} c={c} tally={tallies[i]} voted={!!s.votes[c.id]} />)}

@@ -11,7 +11,9 @@ npm install
 npm run dev             # développement
 npm test                # tests unitaires
 npm run build           # PWA statique dans dist/
+npm run docs:bible      # bible du projet, générée depuis src/data/projet.ts
 npm run build:artifact  # page autonome dist-artifact/agora.html (aperçu)
 ```
 
-Architecture, règles produit et méthode : voir `CLAUDE.md` et `.claude/skills/agora-*`.
+Bible : `docs/BIBLE-6EME-REPUBLIQUE.md`. État, limites et points ouverts : `docs/ETAT-V3.md`. Architecture : `docs/ARCHITECTURE.md`.
+Règles produit et méthode : voir `CLAUDE.md` et `.claude/skills/agora-*`.

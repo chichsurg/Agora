@@ -58,11 +58,18 @@ export interface Preferences {
   frequency: FrequencyId | null
   situation: SituationId | null
   age: AgeId | null
+  /** Code du département suivi, ou null pour la France entière. */
+  territory: string | null
+  /** Rappels affichés dans l'application. Rien n'est envoyé par courriel ni par notification push. */
+  alerts: Alerts
   updatedAt: string | null
 }
 
+export interface Alerts { closing: boolean; results: boolean; territory: boolean }
+export const defaultAlerts = (): Alerts => ({ closing: true, results: true, territory: true })
+
 export const emptyPreferences = (status: Preferences['status'] = 'jamais-vu'): Preferences => ({
-  status, themes: [], frequency: null, situation: null, age: null, updatedAt: null,
+  status, themes: [], frequency: null, situation: null, age: null, territory: null, alerts: defaultAlerts(), updatedAt: null,
 })
 
 const has = <T extends { id: string }>(list: readonly T[], id: unknown): id is T['id'] => list.some((x) => x.id === id)
@@ -76,12 +83,15 @@ export function sanitizePreferences(raw: unknown): Preferences {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const themes = Array.isArray(r.themes) ? [...new Set(r.themes.filter((t): t is ThemeId => has(THEMES, t)))] : []
   const under15 = r.age === 'moins-15'
+  const a = (r.alerts && typeof r.alerts === 'object' ? r.alerts : {}) as Record<string, unknown>
   return {
     status: r.status === 'termine' || r.status === 'passe' ? r.status : 'jamais-vu',
     themes,
     frequency: has(FREQUENCIES, r.frequency) ? r.frequency : null,
     situation: !under15 && has(SITUATIONS, r.situation) ? r.situation : null,
     age: !under15 && has(AGES, r.age) ? r.age : null,
+    territory: typeof r.territory === 'string' && /^(\d{2,3}|2[AB])$/.test(r.territory) ? r.territory : null,
+    alerts: { closing: a.closing !== false, results: a.results !== false, territory: a.territory !== false },
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : null,
   }
 }

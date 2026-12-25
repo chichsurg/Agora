@@ -4,23 +4,23 @@ import { href, navigate } from '../app/router'
 import { actions, allProposals, useStore } from '../app/store'
 import { LIFECYCLE, LIMITS, statusLabel, validateProposal, type ProposalDraft } from '../domain/proposals'
 import type { Proposal } from '../domain/types'
-import { ago, Badge, Button, Card, cx, DemoTag, Field, inputClass, LinkButton, NotFound, Notice, num, PageHeader, Section } from '../ui/kit'
+import { ago, Badge, Banner, Button, Card, cx, DemoTag, Field, inputClass, LinkButton, NotFound, Notice, num, PageHeader, Section } from '../ui/kit'
 
 export function ProposalList() {
   const s = useStore()
   const list = allProposals(s)
   return (
     <>
-      <PageHeader eyebrow="Proposer" title="Propositions citoyennes" intro="Une proposition décrit un problème, une solution, ses bénéfices et aussi ses risques.">
+      <Banner photo="horizon" position="50% 30%" eyebrow="Proposer" title="Proposez vos idées." intro="Une proposition décrit un problème, une solution, ses bénéfices et aussi ses risques.">
         <div className="flex flex-wrap items-center gap-3">
           <LinkButton href={href('proposer')}><Plus size={17} aria-hidden="true" /> Déposer une proposition</LinkButton>
           <DemoTag label="Exemples fictifs" />
         </div>
-      </PageHeader>
-      <ul className="flex flex-col gap-3">
+      </Banner>
+      <ul className="grid gap-3 md:grid-cols-2">
         {list.map((p) => (
           <li key={p.id}>
-            <a href={href('proposition', p.id)} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-card hover:bg-surface2 sm:p-5">
+            <a href={href('proposition', p.id)} className="lift flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5">
               <span className="flex flex-wrap gap-2"><Badge>{statusLabel(p.status)}</Badge>{!p.demo && <Badge tone="night">La vôtre</Badge>}</span>
               <span className="font-semibold text-ink">{p.title}</span>
               <span className="line-clamp-2 text-sm text-ink2">{p.problem}</span>

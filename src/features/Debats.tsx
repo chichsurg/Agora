@@ -6,7 +6,7 @@ import { debates } from '../data/demo'
 import { safeUrl, validateArgument } from '../domain/proposals'
 import type { Argument, Stance } from '../domain/types'
 import { EditorialImage } from '../ui/brand'
-import { ago, Button, Card, cx, DemoTag, Empty, Field, inputClass, NotFound, Notice, PageHeader, Section } from '../ui/kit'
+import { ago, Banner, Button, Card, cx, DemoTag, Empty, Field, inputClass, NotFound, Notice, PageHeader, Section } from '../ui/kit'
 
 const STANCE: Record<Stance, string> = { pour: 'Pour', contre: 'Contre', nuance: 'Nuance' }
 // Même gabarit pour les trois positions ; « Nuance » reste neutre.
@@ -22,16 +22,16 @@ export function DebateList() {
   const args = allArguments(s)
   return (
     <>
-      <PageHeader eyebrow="Débattre" title="Débats citoyens" intro="Un débat avance quand les arguments se répondent. Chaque intervention indique sa position : pour, contre ou nuance.">
+      <Banner photo="cercle" position="50% 80%" eyebrow="Débattre" title="Argumentez, construisez ensemble." intro="Un débat avance quand les arguments se répondent. Chaque intervention indique sa position : pour, contre ou nuance.">
         <div><DemoTag label="Participants fictifs" /></div>
-      </PageHeader>
+      </Banner>
       <ul className="grid gap-4 md:grid-cols-2">
         {debates.map((d) => {
           const list = args.filter((a) => a.debateId === d.id)
           const count = (st: Stance) => list.filter((a) => a.stance === st).length
           return (
             <li key={d.id}>
-              <a href={href('debat', d.id)} className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card hover:bg-surface2">
+              <a href={href('debat', d.id)} className="lift flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
                 <EditorialImage photo={d.photo} className="h-32 w-full" position="50% 30%" />
                 <span className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
                   <span className="font-serif text-xl leading-snug font-medium text-ink">{d.title}</span>

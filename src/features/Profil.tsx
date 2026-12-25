@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { href } from '../app/router'
 import { actions, useStore } from '../app/store'
-import { consultations, debates } from '../data/demo'
+import { consultations, debates, dossiers } from '../data/demo'
+import { articles } from '../data/articles'
+import territoires from '../data/territoires.json'
 import { AGES, FREQUENCIES, SITUATIONS, themeLabel } from '../domain/preferences'
 import { Button, Card, CHOICE_LABEL, cx, Empty, Field, inputClass, LinkButton, Notice, PageHeader, Section } from '../ui/kit'
 
@@ -21,6 +23,7 @@ export function Profil() {
   const [copied, setCopied] = useState(false)
   const exported = JSON.stringify(s, null, 2)
   const voted = consultations.filter((c) => s.votes[c.id])
+  const saved = [...dossiers.map((d) => ({ key: `dossier-${d.id}`, kind: 'Dossier', title: d.title, to: href('dossier', d.id) })), ...articles.map((a) => ({ key: `article-${a.id}`, kind: a.kind, title: a.title, to: href('article', a.id) }))].filter((x) => s.saved.includes(x.key))
   const followed = consultations.filter((c) => s.followed.includes(c.id))
 
   async function copy() {
@@ -48,6 +51,8 @@ export function Profil() {
             {([
               ['Thèmes suivis', p.themes.length ? p.themes.map(themeLabel).join(', ') : 'Aucun'],
               ['Rythme de découverte', FREQUENCIES.find((f) => f.id === p.frequency)?.label ?? 'Non précisé'],
+              ['Territoire', territoires.departements.find((d) => d.code === p.territory)?.nom ?? 'France entière'],
+              ['Rappels dans l’application', [p.alerts.closing && 'clôtures', p.alerts.results && 'résultats', p.alerts.territory && 'territoire'].filter(Boolean).join(', ') || 'Aucun'],
               ['Situation', SITUATIONS.find((x) => x.id === p.situation)?.label ?? 'Non précisée'],
               ['Tranche d’âge', AGES.find((x) => x.id === p.age)?.label ?? 'Non précisée'],
             ] as const).map(([label, value]) => (
@@ -64,7 +69,7 @@ export function Profil() {
         </div>
         {erasingPrefs && (
           <Card className="flex flex-col gap-3 border-alert shadow-none" role="alertdialog" aria-labelledby="erase-prefs-title">
-            <p id="erase-prefs-title" className="font-semibold text-ink">Effacer vos thèmes, votre rythme, votre situation et votre tranche d'âge ?</p>
+            <p id="erase-prefs-title" className="font-semibold text-ink">Effacer vos thèmes, votre rythme, votre territoire, vos rappels, votre situation et votre tranche d'âge ?</p>
             <p className="text-sm text-ink2">Vos votes et vos contributions ne sont pas concernés.</p>
             <div className="flex flex-wrap gap-2">
               <Button tone="danger" onClick={() => { actions.erasePreferences(); setErasingPrefs(false) }}>Oui, effacer mes préférences</Button>
@@ -99,6 +104,14 @@ export function Profil() {
           </ul>
         ) : <Empty>Vous n'avez encore participé à aucune consultation.</Empty>}
         <p className="text-sm text-ink3">Vos votes ne sont visibles que sur cet appareil. Ils ne sont jamais affichés publiquement.</p>
+      </Section>
+
+      <Section id="pf-saved" title="Enregistrés">
+        {saved.length ? (
+          <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
+            {saved.map((x) => <li key={x.key}><a href={x.to} className="flex flex-col gap-0.5 p-4 hover:bg-surface2"><span className="text-sm text-ink3">{x.kind}</span><span className="font-semibold text-ink">{x.title}</span></a></li>)}
+          </ul>
+        ) : <Empty>Enregistrez un dossier ou un article pour le retrouver ici.</Empty>}
       </Section>
 
       <Section id="pf-suivi" title="Consultations suivies">

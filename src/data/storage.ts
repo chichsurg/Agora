@@ -13,6 +13,13 @@ export interface Persisted {
   supportedProposals: string[]
   proposalStatus: Record<string, ProposalStatus>
   followed: string[]
+  /** Dossiers et articles enregistrés, sous la forme `dossier-id` ou `article-id`. */
+  saved: string[]
+  /** Relecture (démonstration) : adresses vérifiées et contenus relus. */
+  checkedSources: string[]
+  reviewed: string[]
+  /** Rappels déjà lus. */
+  readAlerts: string[]
   reports: Report[]
   moderation: Record<string, Moderation>
   journal: LogEntry[]
@@ -32,6 +39,10 @@ export const emptyState = (): Persisted => ({
   supportedProposals: [],
   proposalStatus: {},
   followed: [],
+  saved: [],
+  readAlerts: [],
+  checkedSources: [],
+  reviewed: [],
   reports: [],
   moderation: {},
   journal: [],
@@ -82,6 +93,10 @@ export function migrate(raw: unknown, rawPrefs?: unknown): Persisted | null {
     supportedProposals: list(raw.supportedProposals, base.supportedProposals),
     proposalStatus: rec(raw.proposalStatus, base.proposalStatus),
     followed: list(raw.followed, base.followed),
+    saved: list(raw.saved, base.saved),
+    readAlerts: list(raw.readAlerts, base.readAlerts),
+    checkedSources: list(raw.checkedSources, base.checkedSources),
+    reviewed: list(raw.reviewed, base.reviewed),
     reports: list(raw.reports, base.reports),
     moderation: rec(raw.moderation, base.moderation),
     journal: list(raw.journal, base.journal),

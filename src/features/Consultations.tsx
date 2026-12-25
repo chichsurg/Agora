@@ -6,7 +6,8 @@ import { consultations, debates } from '../data/demo'
 import { FREQUENCIES, recommend, themeLabel, type ThemeId } from '../domain/preferences'
 import { CHOICES, daysLeft, outcome, phase, total, withVote, type Outcome } from '../domain/tally'
 import type { Choice, Consultation, ConsultationPhase, Point } from '../domain/types'
-import { Badge, Button, Card, CHOICE_LABEL, CHOICE_TONE, cx, date, DemoTag, LinkButton, NotFound, Notice, num, PageHeader, Section, VoteBars } from '../ui/kit'
+import { EditorialImage } from '../ui/brand'
+import { Badge, Banner, Button, Card, CHOICE_LABEL, CHOICE_TONE, cx, date, DemoTag, LinkButton, NotFound, Notice, num, PageHeader, Section, VoteBars } from '../ui/kit'
 
 const PHASE_LABEL: Record<ConsultationPhase, string> = { 'a-venir': 'À venir', ouverte: 'Ouverte', close: 'Close' }
 
@@ -29,7 +30,9 @@ export function ConsultationCard({ c, reason }: { c: Consultation; reason?: Reac
   const n = total(withVote(c.seed, s.votes[c.id]?.choice))
   return (
     <li className="h-full">
-      <a href={href('consultation', c.id)} className="press flex h-full flex-col gap-2.5 rounded-2xl border border-line bg-surface p-4 shadow-card hover:bg-surface2 sm:p-5">
+      <a href={href('consultation', c.id)} className="lift press flex h-full overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <span className="block w-24 shrink-0 overflow-hidden sm:w-32"><EditorialImage photo={c.photo ?? 'fronton'} className="size-full" /></span>
+        <span className="flex min-w-0 flex-1 flex-col gap-2.5 p-4 sm:p-5">
         <span className="flex flex-wrap items-center gap-2">
           <Badge tone={ph === 'ouverte' ? 'soft' : 'outline'}>{PHASE_LABEL[ph]}</Badge>
           {c.themes.slice(0, 2).map((t) => <Badge key={t} tone="outline">{themeLabel(t)}</Badge>)}
@@ -41,6 +44,7 @@ export function ConsultationCard({ c, reason }: { c: Consultation; reason?: Reac
           {ph === 'a-venir' && `Ouverture le ${date(c.opensAt)}`}
           {ph === 'ouverte' && `${daysLeft(c.closesAt, now)} jours restants · ${num(n)} participations`}
           {ph === 'close' && `Close le ${date(c.closesAt)} · ${num(n)} participations`}
+        </span>
         </span>
       </a>
     </li>
@@ -110,9 +114,9 @@ export function ConsultationList() {
   const groups: [string, ConsultationPhase][] = [['Ouvertes', 'ouverte'], ['À venir', 'a-venir'], ['Historique', 'close']]
   return (
     <>
-      <PageHeader eyebrow="Participer" title="Consultations" intro="Lisez le sujet et les arguments des deux côtés, puis votez pour, contre ou blanc.">
-        <div className="flex flex-wrap gap-2"><DemoTag label="Votes fictifs" /></div>
-      </PageHeader>
+      <Banner photo="parvis" position="50% 62%" eyebrow="Participer" title="Donnez votre avis, proposez vos idées." intro="Lisez le sujet et les arguments des deux côtés, puis votez pour, contre ou blanc.">
+        <div className="flex flex-wrap items-center gap-3 pt-1"><LinkButton href={href('proposer')}>Déposer une idée <ArrowRight size={16} aria-hidden="true" /></LinkButton><LinkButton tone="secondary" href={href('propositions')}>Lire les propositions</LinkButton><DemoTag label="Votes fictifs" /></div>
+      </Banner>
 
       <ForYou />
 

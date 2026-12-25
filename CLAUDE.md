@@ -1,7 +1,7 @@
 # AGORA — règles durables
 
 Signature : « La place publique, réinventée. » Plateforme citoyenne indépendante, pluraliste,
-liée intellectuellement au laboratoire « 6EME REPUBLIC » mais distincte de lui.
+liée intellectuellement au laboratoire « 6ÈME RÉPUBLIQUE » mais distincte de lui.
 Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
 
 ## Travailler avec le fondateur
@@ -24,8 +24,13 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
 - **Consultations** : indicatives, jamais présentées comme un scrutin officiel ni comme représentatives.
   POUR / CONTRE / BLANC ; le blanc est une participation, distinct de l'abstention (non mesurée).
   Ne jamais prétendre garantir « un vote par personne » sans dispositif d'identification.
-- **Reformulation si le blanc est en tête** : règle à l'étude, réservée aux consultations portant sur le
-  modèle 6EME REPUBLIC (`rule: 'reformulation-si-blanc'`). Ne pas la généraliser.
+- **Reformulation si le blanc est en tête** : règle validée du projet 6ÈME RÉPUBLIQUE (V8), appliquée sur AGORA aux seules
+  consultations portant sur ce modèle (`rule: 'reformulation-si-blanc'`). Ne pas la généraliser.
+- **Projet 6ÈME RÉPUBLIQUE** : `src/data/projet.ts` est la source unique (piliers, registre des décisions, charte).
+  Trois statuts : validée, hypothèse, à arbitrer. Seul le fondateur fait passer une décision à « validée ».
+  Ne jamais présenter ces règles comme le droit en vigueur. Après modification : `npm run docs:bible`.
+- **Données publiées** : tout graphique passe par `ChartFrame` (source, unité, période, limites). Toute série réelle vit
+  dans `src/data/datasets.ts`. Aucun contenu sur des candidats ou des intentions de vote.
 - **Débats** : popularité ≠ véracité. Modération motivée, publique, contestable, journalisée.
 - **Propositions** : les statuts (Proposée → En discussion → En analyse → En consultation → Conclusion)
   sont internes à AGORA, pas des décisions publiques.
@@ -55,6 +60,8 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
   - `src/ui/kit.tsx` composants communs ; `src/features/` un fichier par espace ;
   - `src/services/ai.ts` point d'extension IA, désactivé.
   - `src/domain/preferences.ts` thèmes, questionnaire, recommandations (sans accès aux votes).
+  - `src/domain/projet.ts` statuts des décisions, lecture d'un vote sur une loi ; `alerts.ts` rappels (sans accès aux votes).
+  - `src/ui/charts.tsx` graphiques ; `src/social/` modèles réseaux sociaux ; `server/` schéma cible testé, non déployé.
   - `src/domain/search.ts` recherche locale (sans accents, tous les mots requis, pas de classement par popularité).
 - Stockage local : deux clés séparées, `agora.demo.v1` (participations, schéma `v: 2`) et
   `agora.preferences.v1` (personnalisation). Tout changement de schéma passe par `migrate()` dans
@@ -66,8 +73,8 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
 - Identité : les planches du fondateur font foi (REF-14 accueil, REF-10 design system, REF-15 composants,
   REF-12 graphiques, REF-01/09 logo). Ne jamais inventer d'identité ni remplacer un élément fourni par un
   équivalent générique. Logo, icônes et photos vivent dans `public/assets/` et passent par
-  `src/ui/brand.tsx` (`BrandLogo`, `ReferenceIcon`, `EditorialImage`). Toute photo est sous licence libre,
-  créditée dans `src/data/media.ts`. Détails et décisions en attente : skill `agora-design`.
+  `src/ui/brand.tsx` (`BrandLogo`, `ReferenceIcon`, `EditorialImage`). Deux familles d'images dans `src/data/media.ts` :
+  photographies sous licence libre, et illustrations de synthèse tirées des planches du fondateur. Détails et décisions en attente : skill `agora-design`.
 - On reproduit la composition des maquettes, jamais leurs contenus d'exemple (sujets, chiffres, actualités).
 - Accessibilité : cibles tactiles ≥ 44 px, focus visible, libellés, contrastes AA, `prefers-reduced-motion`.
 - Le prototype local n'est pas une plateforme multi-utilisateurs sécurisée : ne jamais le présenter ainsi.
@@ -76,6 +83,8 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
 ## Commandes
 
 - `npm test` — tests unitaires (Vitest). `npm run typecheck`. `npm run build`.
+- `python3 scripts/e2e.py` — parcours, accessibilité (axe) et débordements sur le site compilé (voir l'en-tête du script).
+- `npm run docs:bible` — régénère la bible. `python3 scripts/export-social.py` — exporte le kit social dans `docs/social/`.
 - `npm run build:artifact` — produit `dist-artifact/agora.html`, page autonome.
 
 ## Aperçu sur iPhone

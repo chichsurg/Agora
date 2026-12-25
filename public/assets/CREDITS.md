@@ -20,3 +20,16 @@ Wikimedia Commons, recadrées et redimensionnées.
 | `assemblee-nationale.jpg` | Assemblée nationale | BirchLog | CC BY-SA 4.0 | `Facade Assemblée Nationale.jpg` |
 | `palais-du-luxembourg.jpg` | Palais du Luxembourg | Benh | CC BY-SA 3.0 | `Palais Luxembourg Sunset Edit.JPG` |
 | `rue-soufflot.jpg` | Rue Soufflot | Nicolas Torquet | CC BY-SA 4.0 | `View of Paris from the Panthéon place.jpg` |
+
+## Illustrations de synthèse (`photos/`)
+Extraites des huit planches d'identité fournies par le fondateur (décembre 2026) : textes retirés par reconstruction,
+zones masquées complétées, agrandissement ×4 avec le modèle ESRGAN (`@upscalerjs/esrgan-thick`, licence MIT).
+Fichiers : `hero-dome`, `parvis`, `arche-citoyens`, `ville`, `statue`, `colonnade-ruban`, `assemblee-dome`, `drapeau`,
+`dome-dore`, `buste`, `citoyens`, `urne`, `arche-ciel`, `fronton`, `cercle`, `jardins`.
+Lieux et personnes n'existent pas. Les originaux en haute définition donneraient un meilleur résultat.
+
+## Monogramme 6R (`brand/6r-monogramme.svg`)
+Tracé vectoriel reconstruit d'après la planche d'identité, vérifié par superposition. À remplacer par le fichier source s'il existe.
+
+## Carte
+Contours des départements : MapSVG via `@svg-maps/france.departments`, CC BY 4.0. Noms et codes : `@etalab/decoupage-administratif`, MIT.

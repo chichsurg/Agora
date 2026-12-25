@@ -7,14 +7,14 @@ const RULES: { title: string; items: string[] }[] = [
     items: [
       'Les votes, les participants, les arguments et les propositions affichés au départ sont fictifs. Ils servent à montrer le fonctionnement.',
       "Il n'y a ni serveur ni compte : ce que vous saisissez reste dans votre navigateur et n'est vu par personne d'autre.",
-      'Le dossier « La participation citoyenne » a été rédigé avec assistance IA à partir de sources publiques. Il attend une relecture humaine.',
+      'Les dossiers et les articles ont été rédigés avec assistance IA à partir de sources publiques. Ils attendent une relecture humaine.',
     ],
   },
   {
     title: 'Pluralisme',
     items: [
       "AGORA ne défend aucune conclusion politique. Chaque sujet présente des arguments favorables et défavorables.",
-      "AGORA est liée intellectuellement au laboratoire 6EME REPUBLIC, mais reste un projet distinct.",
+      "AGORA est liée intellectuellement au laboratoire 6ÈME RÉPUBLIQUE, mais reste un projet distinct.",
       "Aucune source, citation, statistique ou analyse d'expert n'est inventée. Une information non vérifiée est signalée comme telle.",
     ],
   },
@@ -26,7 +26,7 @@ const RULES: { title: string; items: string[] }[] = [
       'Les pourcentages sont calculés sur toutes les participations, votes blancs compris. L’abstention n’est ni comptée ni estimée.',
       'Les participants sont volontaires : les résultats ne sont pas représentatifs de la population.',
       "Sans vérification d'identité, AGORA ne peut pas garantir un vote par personne. Un vrai scrutin exigerait une architecture, des audits et un cadre juridique spécifiques.",
-      'La reformulation lorsque le vote blanc arrive en tête est une règle à l’étude, limitée aux consultations portant sur le modèle 6EME REPUBLIC.',
+      'La reformulation lorsque le vote blanc arrive en tête est une règle validée du projet 6ÈME RÉPUBLIQUE. Sur AGORA, elle ne s’applique qu’aux consultations portant sur le modèle 6ÈME RÉPUBLIQUE.',
     ],
   },
   {
@@ -47,7 +47,7 @@ const RULES: { title: string; items: string[] }[] = [
       'Vous pouvez consulter, copier et effacer vos données depuis votre profil.',
       'Le questionnaire de bienvenue est facultatif. Vos thèmes composent l’espace « Pour vous » ; vos votes ne servent jamais à vous recommander un contenu.',
       'Vos préférences sont enregistrées à part de vos votes. En dessous de 15 ans, ni l’âge ni la situation ne sont conservés.',
-      'AGORA n’envoie aucune notification : le rythme choisi règle seulement le nombre de consultations mises en avant.',
+      'AGORA n’envoie aucune notification : les rappels s’affichent dans l’application, et le rythme choisi règle seulement le nombre de consultations mises en avant.',
       "Aucun justificatif d'identité n'est demandé, et aucun contenu n'est envoyé à un service d'IA.",
     ],
   },
@@ -70,14 +70,14 @@ export function Regles() {
         </section>
       ))}
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold text-ink">Crédits photographiques</h2>
-        <p className="max-w-[68ch] text-[0.97rem] text-ink2">Les photographies illustrent les sujets sans les documenter. Elles proviennent de Wikimedia Commons et ont été recadrées.</p>
+        <h2 className="text-lg font-bold text-ink">Crédits des images</h2>
+        <p className="max-w-[68ch] text-[0.97rem] text-ink2">Les images illustrent les sujets sans les documenter. Les photographies viennent de Wikimedia Commons et ont été recadrées.</p>
         <ul className="flex max-w-[68ch] list-disc flex-col gap-1.5 pl-5 text-[0.97rem] text-ink2">
-          {Object.values(photos).map((p) => (
-            <li key={p.file}>
-              <a href={p.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-accentink underline">{p.subject}</a>, {p.author}, <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{p.license}</a>.
-            </li>
+          {Object.values(photos).map((p) => p.kind === 'photo' && (
+            <li key={p.file}><a href={p.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-accentink underline">{p.subject}</a>, {p.author}, <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{p.license}</a>.</li>
           ))}
+          <li>Les autres visuels sont des images de synthèse issues des planches d'identité du projet. Les lieux et les personnes représentés n'existent pas.</li>
+          <li>Contours de la carte : MapSVG, licence CC BY 4.0.</li>
         </ul>
       </section>
     </>

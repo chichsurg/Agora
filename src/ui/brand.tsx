@@ -58,3 +58,49 @@ export function EditorialImage({ photo, className, position = 'center', eager }:
     />
   )
 }
+
+/**
+ * Monogramme 6R, vectorisé d'après la planche d'identité et contrôlé par superposition.
+ * Le tracé suit la couleur du texte ; le point central reste indigo.
+ */
+export function Logo6R({ className, full }: { className?: string; full?: boolean }) {
+  const mark = (
+    <svg viewBox="0 0 390 348" aria-hidden="true" className={cx('w-auto shrink-0', full ? 'h-14' : className)}>
+      <path fill="currentColor" fillRule="evenodd" d="M132.5 0H193.5L125.4 99A124 124 0 1 1 23.9 150.3ZM124.5 150a73 73 0 1 0 0 146a73 73 0 1 0 0-146Z" />
+      <path fill="currentColor" d="M221.5 0H265.5A105 105 0 0 1 315.5 197.3L388 346H332L271.5 237V161A56 56 0 0 0 261 49H221.5Z" />
+      <circle cx="124.5" cy="223" r="35" fill="var(--accent)" />
+    </svg>
+  )
+  if (!full) return mark
+  return (
+    <span className={cx('inline-flex flex-col gap-2.5 text-ink', className)}>
+      <span className="flex items-center gap-3.5">
+        {mark}
+        <span className="flex flex-col">
+          <span className="text-[1.15rem] leading-[1.08] font-extrabold tracking-tight">6ÈME<br />RÉPUBLIQUE</span>
+          <Tricolore className="mt-1.5" />
+        </span>
+      </span>
+      <span className="text-[0.66rem] font-semibold tracking-[0.19em] uppercase">Le laboratoire démocratique</span>
+    </span>
+  )
+}
+
+/** Filet tricolore : un rappel discret, jamais un aplat. */
+export function Tricolore({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cx('flex h-[3px] w-20 overflow-hidden rounded-full', className)}>
+      <span className="flex-1 bg-[#2f3fd0]" /><span className="flex-1 bg-white ring-1 ring-inset ring-line" /><span className="flex-1 bg-[#e1252d]" />
+    </span>
+  )
+}
+
+/** Motif de cercles entrelacés, points et arche : langage graphique des planches. */
+export function Motif({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 160" aria-hidden="true" className={className} fill="none">
+      <circle cx="86" cy="80" r="52" fill="var(--lav)" opacity="0.32" /><circle cx="136" cy="80" r="52" fill="var(--lav)" opacity="0.32" />
+      {Array.from({ length: 20 }, (_, i) => <circle key={i} cx={196 + (i % 4) * 12} cy={20 + Math.floor(i / 4) * 12} r="1.6" fill="var(--accent)" />)}
+    </svg>
+  )
+}

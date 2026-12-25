@@ -3,13 +3,15 @@ import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react'
 import { href, navigate } from '../app/router'
 import { actions, useStore } from '../app/store'
 import { AGES, FREQUENCIES, SITUATIONS, THEMES, themeLabel, type AgeId, type FrequencyId, type SituationId, type ThemeId } from '../domain/preferences'
+import { defaultAlerts } from '../domain/preferences'
+import territoires from '../data/territoires.json'
 import { BrandLogo } from '../ui/brand'
-import { Button, cx, Notice } from '../ui/kit'
+import { Button, cx, Field, inputClass, Notice } from '../ui/kit'
 
-// Questionnaire de bienvenue : facultatif, quatre questions, un récapitulatif.
+// Questionnaire de bienvenue : facultatif, cinq écrans courts, un récapitulatif.
 // Rien n'est enregistré avant la validation finale ; « Quitter » ramène toujours à l'application.
 
-const STEPS = ['Thèmes', 'Rythme', 'Situation', 'Âge'] as const
+const STEPS = ['Thèmes', 'Rythme', 'Territoire', 'Rappels', 'Vous'] as const
 
 function Option({ id, name, type, checked, onChange, label, hint }: { id: string; name: string; type: 'radio' | 'checkbox'; checked: boolean; onChange: () => void; label: string; hint?: string }) {
   return (
@@ -34,6 +36,9 @@ export function Bienvenue() {
   const [frequency, setFrequency] = useState<FrequencyId | null>(prefs.frequency)
   const [situation, setSituation] = useState<SituationId | null>(prefs.situation)
   const [age, setAge] = useState<AgeId | null>(prefs.age)
+  const [territory, setTerritory] = useState<string | null>(prefs.territory)
+  const [alerts, setAlerts] = useState(prefs.alerts)
+  const depName = territoires.departements.find((d) => d.code === territory)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -45,15 +50,16 @@ export function Bienvenue() {
     navigate(editing ? href('profil') : href('accueil'))
   }
   const save = () => {
-    actions.savePreferences({ themes, frequency, situation, age })
+    actions.savePreferences({ themes, frequency, situation, age, territory, alerts })
     navigate(editing ? href('profil') : href('accueil'))
   }
   /** « Passer » : avance sans garder de réponse à la question affichée. */
   const skip = () => {
     if (step === 1) setThemes([])
     if (step === 2) setFrequency(null)
-    if (step === 3) setSituation(null)
-    if (step === 4) setAge(null)
+    if (step === 3) setTerritory(null)
+    if (step === 4) setAlerts(defaultAlerts())
+    if (step === 6) { setSituation(null); setAge(null) }
     setStep(step + 1)
   }
   const under15 = age === 'moins-15'
@@ -74,7 +80,7 @@ export function Bienvenue() {
         <header className="flex flex-col gap-3">
           <p className="eyebrow text-accentink">Bienvenue</p>
           <h1 id="page-title" tabIndex={-1} className="font-serif text-[2rem] leading-[1.1] font-medium text-ink outline-none sm:text-4xl">Quels sujets vous intéressent ?</h1>
-          <p className="text-ink2">Quatre questions pour mettre en avant les consultations qui vous concernent. Ce questionnaire est facultatif : vous pouvez le passer, y revenir ou effacer vos réponses à tout moment.</p>
+          <p className="text-ink2">Cinq écrans courts pour mettre en avant les consultations qui vous concernent. Ce questionnaire est facultatif : vous pouvez le passer, y revenir ou effacer vos réponses à tout moment.</p>
         </header>
         <ul className="flex flex-col gap-3 text-[0.97rem] text-ink2">
           {[
@@ -93,12 +99,14 @@ export function Bienvenue() {
     )
   }
 
-  if (step === 5) {
+  if (step === 6) {
     const rows: [string, string, number][] = [
       ['Thèmes', themes.length ? themes.map(themeLabel).join(', ') : 'Aucun thème choisi', 1],
       ['Rythme', FREQUENCIES.find((f) => f.id === frequency)?.label ?? 'Non précisé', 2],
-      ['Situation', under15 ? 'Non enregistrée' : SITUATIONS.find((x) => x.id === situation)?.label ?? 'Non précisée', 3],
-      ['Âge', under15 ? 'Non enregistré' : AGES.find((x) => x.id === age)?.label ?? 'Non précisé', 4],
+      ['Territoire', depName ? `${depName.nom} (${depName.code})` : 'France entière', 3],
+      ['Rappels', [alerts.closing && 'clôtures', alerts.results && 'résultats', alerts.territory && 'territoire'].filter(Boolean).join(', ') || 'Aucun', 4],
+      ['Situation', under15 ? 'Non enregistrée' : SITUATIONS.find((x) => x.id === situation)?.label ?? 'Non précisée', 5],
+      ['Âge', under15 ? 'Non enregistré' : AGES.find((x) => x.id === age)?.label ?? 'Non précisé', 5],
     ]
     return shell(
       <>
@@ -122,7 +130,7 @@ export function Bienvenue() {
           Ces préférences sont enregistrées sur cet appareil uniquement, à part de vos votes. AGORA n'envoie aucune notification : le rythme choisi règle seulement le nombre de consultations mises en avant.
         </Notice>
         <div className="action-bar -mx-4 flex gap-2.5 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
-          <Button tone="secondary" className="press" onClick={() => setStep(4)}><ArrowLeft size={17} aria-hidden="true" /> Retour</Button>
+          <Button tone="secondary" className="press" onClick={() => setStep(5)}><ArrowLeft size={17} aria-hidden="true" /> Retour</Button>
           <Button className="press flex-1" onClick={save}>Enregistrer mes préférences</Button>
         </div>
       </>,
@@ -133,22 +141,24 @@ export function Bienvenue() {
     '',
     'Quels thèmes vous intéressent ?',
     'À quel rythme souhaitez-vous découvrir des consultations ?',
-    'Quelle est votre situation ?',
-    'Quelle est votre tranche d’âge ?',
+    'Quel territoire souhaitez-vous suivre ?',
+    'Quels rappels voulez-vous voir ?',
+    'Souhaitez-vous préciser votre situation ?',
   ]
   const intros = [
     '',
     'Choisissez-en autant que vous voulez. Ils servent à composer votre espace « Pour vous ».',
     'C’est une préférence d’affichage. AGORA n’envoie aucune notification.',
-    'Facultatif. Cette réponse ne sert pas aux recommandations et reste sur cet appareil.',
-    'Facultatif. Cette réponse ne sert pas aux recommandations et reste sur cet appareil.',
+    'Votre département suffit : aucune adresse n’est demandée. Il sert à signaler les initiatives proches.',
+    'Ils s’affichent dans l’application seulement. AGORA n’envoie ni courriel, ni SMS, ni notification.',
+    'Entièrement facultatif. Aujourd’hui, ces deux réponses ne servent à aucun calcul : elles restent sur cet appareil. Dans une version connectée, elles serviraient seulement à des statistiques globales, avec votre accord.',
   ]
 
   return shell(
     <>
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-ink2" id="progress-label">Étape {step} sur {STEPS.length} · {STEPS[step - 1]}</p>
-        <div role="progressbar" aria-labelledby="progress-label" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step} className="grid grid-cols-4 gap-1.5">
+        <div role="progressbar" aria-labelledby="progress-label" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step} className="grid grid-cols-5 gap-1.5">
           {STEPS.map((s, i) => <span key={s} className={cx('h-1.5 rounded-full', i < step ? 'bg-accent' : 'bg-line')} />)}
         </div>
       </div>
@@ -173,15 +183,32 @@ export function Bienvenue() {
           </div>
         )}
         {step === 3 && (
-          <div className="flex flex-col gap-2.5">
-            {SITUATIONS.map((x) => <Option key={x.id} id={`situation-${x.id}`} name="situation" type="radio" label={x.label} checked={situation === x.id} onChange={() => setSituation(x.id)} />)}
-          </div>
+          <Field id="bv-dep" label="Département">
+            <select id="bv-dep" className={cx(inputClass, 'min-h-13')} value={territory ?? ''} onChange={(e) => setTerritory(e.target.value || null)}>
+              <option value="">France entière</option>
+              {territoires.departements.map((d) => <option key={d.code} value={d.code}>{d.code} · {d.nom}</option>)}
+            </select>
+          </Field>
         )}
         {step === 4 && (
+          <div className="flex flex-col gap-2.5">
+            {([['closing', 'Clôture proche', 'Une consultation que vous suivez se termine dans 14 jours ou moins.'], ['results', 'Résultats disponibles', 'Une consultation que vous suivez est close.'], ['territory', 'Mon territoire', 'Des initiatives existent dans votre département.']] as const).map(([k, label, hint]) => (
+              <Option key={k} id={`alert-${k}`} name="alerts" type="checkbox" label={label} hint={hint} checked={alerts[k]} onChange={() => setAlerts({ ...alerts, [k]: !alerts[k] })} />
+            ))}
+          </div>
+        )}
+        {step === 5 && (
           <>
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {AGES.map((x) => <Option key={x.id} id={`age-${x.id}`} name="age" type="radio" label={x.label} checked={age === x.id} onChange={() => setAge(x.id)} />)}
-            </div>
+            <Field id="bv-situation" label="Secteur ou situation (facultatif)">
+              <select id="bv-situation" className={cx(inputClass, 'min-h-13')} value={situation ?? ''} onChange={(e) => setSituation((e.target.value || null) as SituationId | null)}>
+                <option value="">Je préfère ne pas répondre</option>{SITUATIONS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </Field>
+            <Field id="bv-age" label="Tranche d’âge (facultatif)">
+              <select id="bv-age" className={cx(inputClass, 'min-h-13')} value={age ?? ''} onChange={(e) => setAge((e.target.value || null) as AgeId | null)}>
+                <option value="">Je préfère ne pas répondre</option>{AGES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </Field>
             <div aria-live="polite">
               {under15 && (
                 <Notice title="Nous n'enregistrerons pas cette réponse">

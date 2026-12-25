@@ -1,4 +1,4 @@
-export type ResultKind = 'dossier' | 'consultation' | 'debat' | 'proposition'
+export type ResultKind = 'dossier' | 'article' | 'consultation' | 'debat' | 'proposition'
 
 export interface Searchable {
   kind: ResultKind
