@@ -6,7 +6,7 @@ description: Direction artistique, qualité mobile et accessibilité d'AGORA. À
 # AGORA — design
 
 ## Identité
-- Bleu nuit `#0F183D` (l'ancien jeton `#0F1B3D` est harmonisé), ivoire `#F6F4EF`, indigo `#6246EA`, lavande `#A78BFA` / `#E9E6FF`, sable. Rappel tricolore discret (un filet, jamais un aplat).
+- Bleu nuit `#0F183D` (l'ancien jeton `#0F1B3D` est harmonisé), fond d'application blanc `#FFFFFF` (choix du fondateur, remplace l'ivoire `#F6F4EF`, conservé pour le kit social), indigo `#6246EA`, lavande `#A78BFA` / `#E9E6FF`, sable. Rappel tricolore discret (un filet, jamais un aplat).
 - Logo : fichiers de `public/assets/brand/`, extraits du logo original (REF-01) et vérifiés par superposition. Toujours passer par `BrandLogo` (`src/ui/brand.tsx`). Ne jamais redessiner l'arche en code, la déformer ou la recolorer. Version sur fond sombre : mot « AGORA » en blanc, conforme à REF-09, à confirmer par le fondateur.
 - Icônes de la charte (`public/assets/icons/` : `agora`, `charte`, `debats`, `le-projet`, `sources`) : PNG originaux, affichés tels quels via `ReferenceIcon`. Les utiliser quand le sens correspond ; pour le reste (barres de navigation, actions), Lucide en trait de 1,9.
 - Plus Jakarta Sans pour l'interface ; Fraunces pour les titres éditoriaux (h1, questions de consultation, chiffres clés) seulement.

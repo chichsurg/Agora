@@ -7,7 +7,7 @@ const grab = (re) => [...html.matchAll(re)].map((m) => m[0]).join('\n')
 const out = [
   '<!DOCTYPE html>', '<html lang="fr">', '<head>', '<meta charset="UTF-8">',
   '<title>AGORA</title>',
-  '<meta name="claude:search" content="AGORA, prototype de plateforme citoyenne : actualité et dossiers sourcés, débats, consultations pour, contre ou blanc, résultats, carte des territoires et présentation du projet 6ème République. Données de participation fictives. Application web en français, style éditorial ivoire et indigo.">',
+  '<meta name="claude:search" content="AGORA, prototype de plateforme citoyenne : actualité et dossiers sourcés, débats, consultations pour, contre ou blanc, résultats, carte des territoires et présentation du projet 6ème République. Données de participation fictives. Application web en français, style éditorial blanc et indigo.">',
   '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
   '<meta name="claude:viewport-fit-sides" content="cover">',
   grab(/<style[\s\S]*?<\/style>/g),
