@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Couverture 6R × AGORA</title>
+<style>
+@font-face{font-family:Fr;src:url(../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2);font-weight:100 900}
+@font-face{font-family:Pj;src:url(../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2);font-weight:200 800}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#0F183D;color:#fff}
+.a{position:absolute}.ph{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+h1{left:72px;top:425px;word-spacing:.07em;font:600 238px/.98 Fr;font-variation-settings:"opsz" 144;letter-spacing:-.035em;white-space:nowrap}
+#pt{width:62px;height:62px;border-radius:50%;background:#6D5BFF}
+</style>
+<!-- Tout l'essentiel tient entre y=420 et y=1500 : visible dans la grille du profil, même recadrée au carré. -->
+<img class="a ph" src="../public/assets/photos/parvis.jpg" alt="">
+<div class="a ph" style="background:linear-gradient(rgb(15 24 61/.62),rgb(15 24 61/.55) 50%,rgb(15 24 61/.3) 61%,rgb(15 24 61/.8) 71%,rgb(15 24 61/.74) 80%,rgb(15 24 61/.92))"></div>
+<h1 class="a">Qui a<br>le dernier<br>mot <span id="q">?</span></h1><i class="a" id="pt"></i>
+<div class="a" style="left:72px;top:1370px;width:936px;height:110px">
+<svg class="a" style="left:0;top:0;height:104px;width:117px" viewBox="0 0 388 346"><path fill="#fff" fill-rule="evenodd" d="M132.5 0H193.5L125.4 99A124 124 0 1 1 23.9 150.3ZM124.5 150a73 73 0 1 0 0 146a73 73 0 1 0 0-146Z"/><path fill="#fff" d="M221.5 0H265.5A105 105 0 0 1 315.5 197.3L388 346H332L271.5 237V161A56 56 0 0 0 261 49H221.5Z"/></svg>
+<b class="a" style="left:140px;top:14px;font:700 36px/1.08 Pj">6ÈME<br>RÉPUBLIQUE</b>
+<i class="a" style="left:432px;top:8px;width:2px;height:88px;background:#fff6"></i>
+<img class="a" src="../public/assets/brand/agora-symbole.png" style="left:474px;top:4px;height:98px" alt=""><img class="a" src="../public/assets/brand/agora-mot-blanc.png" style="left:602px;top:34px;height:42px" alt=""></div>
+<script>document.fonts.load('600 238px Fr').then(()=>document.fonts.ready).then(()=>{ // le point du « ? » devient le point indigo du film
+const r=q.getBoundingClientRect(),c=document.createElement('canvas');c.width=300;c.height=400;const x=c.getContext('2d');x.font='600 238px Fr';x.fillText('?',40,300)
+const d=x.getImageData(0,262,300,48).data;let a=300,b=0,t=48,u=0;for(let i=0;i<300*48;i++)if(d[i*4+3]>128){const X=i%300,Y=i/300|0;a=Math.min(a,X);b=Math.max(b,X);t=Math.min(t,Y);u=Math.max(u,Y)}
+window.info=[r.left,r.top,r.height,a,b,t,u];pt.style.left=r.left+(a+b)/2-40-31+'px';const s=document.createElement('span');s.style.cssText='display:inline-block;width:0;height:0';q.after(s);pt.style.top=s.getBoundingClientRect().bottom-20-31+'px'})</script>
