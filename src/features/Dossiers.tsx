@@ -1,26 +1,40 @@
 import { useState } from 'react'
-import { ExternalLink, PenLine } from 'lucide-react'
+import { ExternalLink, PenLine, Plus } from 'lucide-react'
 import { href } from '../app/router'
 import { consultations, debates, dossiers, upcomingDossiers } from '../data/demo'
 import { phase } from '../domain/tally'
 import type { Dossier, Point } from '../domain/types'
-import { Arch, Badge, Card, cx, date, Empty, NotFound, Notice, PageHeader, Section } from '../ui/kit'
+import { pillars } from '../data/projet'
+import type { PillarId } from '../domain/projet'
+import { DatasetChart } from '../ui/charts'
+import { EditorialImage } from '../ui/brand'
+import { Badge, Banner, Card, CHOICE_TONE, cx, date, NotFound, Notice, Reveal, SaveButton, Section } from '../ui/kit'
 
 export function DossierList() {
+  const [pillar, setPillar] = useState<PillarId | 'tous'>('tous')
   return (
     <>
-      <PageHeader eyebrow="S'informer" title="Dossiers" intro="Chaque dossier réunit les faits établis, les enjeux, des points de vue contradictoires et les sources pour vérifier." />
-      <ul className="flex flex-col gap-3">
-        {dossiers.map((d) => (
-          <li key={d.id}>
-            <a href={href('dossier', d.id)} className="relative flex flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-card hover:bg-surface2">
-              <Arch className="absolute -right-4 -bottom-8 h-28 w-28 opacity-30" />
-              <p className="eyebrow text-accentink">{d.theme}</p>
-              <h2 className="font-serif text-2xl leading-tight font-medium text-ink">{d.title}</h2>
-              <p className="max-w-[58ch] text-sm text-ink2">{d.summary}</p>
-              <p className="text-sm text-ink3">Mis à jour le {date(d.updatedAt)}</p>
+      <Banner photo="statue" position="50% 30%" eyebrow="Comprendre et comparer" title="Des dossiers contradictoires." intro="Chaque dossier réunit les faits établis, les enjeux, des points de vue contradictoires et les sources pour vérifier." />
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filtrer par pilier">
+        {[{ id: 'tous' as const, short: 'Tous les piliers' }, ...pillars].map((p) => (
+          <button key={p.id} type="button" aria-pressed={pillar === p.id} onClick={() => setPillar(p.id)} className={cx('press min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold', pillar === p.id ? 'border-accent bg-accent text-white' : 'border-line bg-surface text-ink2')}>{p.short}</button>
+        ))}
+      </div>
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {dossiers.filter((d) => pillar === 'tous' || d.pillar === pillar).map((d, i) => (
+          <Reveal as="li" key={d.id} i={i}>
+            <a href={href('dossier', d.id)} className="lift flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+              <span className="relative block overflow-hidden">
+                <EditorialImage photo={d.photo} className="h-40 w-full" />
+                <span className="absolute bottom-2.5 left-2.5 rounded-md bg-white px-2 py-0.5 text-[0.68rem] font-bold tracking-wider text-[#0f1b3d] uppercase">{d.theme}</span>
+              </span>
+              <span className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                <h2 className="font-serif text-2xl leading-tight font-medium text-ink">{d.title}</h2>
+                <span className="text-sm text-ink2">{d.summary}</span>
+                <span className="mt-auto pt-1 text-sm text-ink3">{d.facts.length} faits sourcés · {d.sources.length} sources · mis à jour le {date(d.updatedAt)}</span>
+              </span>
             </a>
-          </li>
+          </Reveal>
         ))}
       </ul>
       <Section id="d-avenir" title="Thèmes en préparation">
@@ -36,6 +50,7 @@ export function DossierList() {
 const TABS = [
   { id: 'synthese', label: 'Synthèse' },
   { id: 'arguments', label: 'Arguments' },
+  { id: 'effets', label: 'Conséquences' },
   { id: 'sources', label: 'Sources' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -63,9 +78,10 @@ export function DossierPage({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader back={{ href: href('dossiers'), label: 'Dossiers' }} eyebrow={d.theme} title={d.title} intro={d.summary}>
-        <p className="text-sm text-ink3">Mis à jour le {date(d.updatedAt)}</p>
-      </PageHeader>
+      <Banner photo={d.photo} back={{ href: href('dossiers'), label: 'Dossiers' }} eyebrow={d.theme} title={d.title} intro={d.summary}>
+        <p className="text-sm text-ink3">Mis à jour le {date(d.updatedAt)} · <a className="font-semibold text-accentink underline" href={href('pilier', d.pillar)}>{pillars.find((p) => p.id === d.pillar)?.title}</a></p>
+        <div className="pt-1"><SaveButton id={`dossier-${d.id}`} label={d.title} /></div>
+      </Banner>
 
       {d.editorial === 'brouillon-ia' && (
         <Notice title="Contenu en attente de relecture">
@@ -76,10 +92,10 @@ export function DossierPage({ id }: { id: string }) {
         </Notice>
       )}
 
-      <div role="tablist" aria-label="Parties du dossier" className="-mx-1 flex gap-1 border-b border-line">
+      <div role="tablist" aria-label="Parties du dossier" className="-mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0">
         {TABS.map((t) => (
           <button key={t.id} role="tab" type="button" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`} onClick={() => setTab(t.id)}
-            className={cx('min-h-11 border-b-2 px-3 text-[0.95rem] font-semibold', tab === t.id ? 'border-accent text-accentink' : 'border-transparent text-ink3')}>
+            className={cx('min-h-12 shrink-0 border-b-[3px] px-3 text-[0.95rem] font-semibold', tab === t.id ? 'border-accent text-accentink' : 'border-transparent text-ink3')}>
             {t.label}
           </button>
         ))}
@@ -100,15 +116,31 @@ export function DossierPage({ id }: { id: string }) {
                 ))}
               </div>
             </Section>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <Section id="s-pour" title="Arguments favorables"><Points items={d.argsFor} /></Section>
-              <Section id="s-contre" title="Arguments défavorables"><Points items={d.argsAgainst} /></Section>
-            </div>
+            <Section id="s-args" title="Pour et contre">
+              <p className="font-serif text-xl leading-snug text-ink"><span className="mb-1 block font-sans text-sm font-semibold text-ink3">Proposition examinée</span>{d.thesis}</p>
+              <div className="grid gap-4 md:grid-cols-2">
+                {([['pour', 'Arguments pour', d.argsFor], ['contre', 'Arguments contre', d.argsAgainst]] as const).map(([c, label, items]) => (
+                  <div key={c} className={cx('rounded-2xl border p-5', CHOICE_TONE[c].soft, CHOICE_TONE[c].border)}>
+                    <h3 className={cx('mb-3 text-lg font-bold', CHOICE_TONE[c].ink)}>{label}</h3><Points items={[...items]} />
+                  </div>
+                ))}
+              </div>
+            </Section>
             <Section id="s-experts" title="Analyses d'experts">
               {d.expertAnalyses.length ? <Points items={d.expertAnalyses} /> : (
-                <Empty>Aucune analyse publiée pour l'instant. AGORA ne publie que des analyses réelles, signées et attribuées.</Empty>
+                <div className="rounded-2xl border border-dashed border-line p-5 text-ink2"><p>Aucune analyse publiée. AGORA ne publie que des avis réels et signés. Profils à solliciter, avec des sensibilités différentes :</p><ul className="mt-3 flex flex-wrap gap-2">{d.expertiseNeeded.map((e) => <li key={e}><Badge tone="outline"><Plus size={12} aria-hidden="true" />{e}</Badge></li>)}</ul></div>
               )}
             </Section>
+          </>
+        )}
+        {tab === 'effets' && (
+          <>
+            <div className="grid gap-8 md:grid-cols-2">
+              <Section id="s-cons" title="Conséquences possibles"><Points items={d.consequences} /></Section>
+              <Section id="s-couts" title="Coûts"><Points items={d.costs} /></Section>
+              <Section id="s-incert" title="Ce qu'on ne sait pas"><ul className="flex list-disc flex-col gap-2 pl-5 text-ink2">{d.uncertainties.map((u) => <li key={u}>{u}</li>)}</ul></Section>
+              <Section id="s-indic" title="Indicateurs à suivre"><ul className="flex list-disc flex-col gap-2 pl-5 text-ink2">{d.indicators.map((u) => <li key={u}>{u}</li>)}</ul></Section>
+            </div>
           </>
         )}
         {tab === 'sources' && (
@@ -127,7 +159,7 @@ export function DossierPage({ id }: { id: string }) {
                 </li>
               ))}
             </ol>
-            <p className="text-sm text-ink3">Les liens mènent aux sites des institutions citées. Leur exactitude reste à confirmer lors de la relecture.</p>
+            <p className="text-sm text-ink3">Les liens mènent aux sites des institutions citées. Leur exactitude reste à confirmer lors de la relecture. Aucune vidéo n'a encore été sélectionnée pour ce dossier.</p>
           </Section>
         )}
       </div>
@@ -150,6 +182,7 @@ export function DossierPage({ id }: { id: string }) {
               </a>
             </li>
           ))}
+          <li><a href={href('proposer')} className="flex flex-col gap-0.5 p-4 hover:bg-surface2"><span className="text-sm text-ink3">Proposition</span><span className="font-semibold text-ink">Proposer une idée sur ce sujet</span></a></li>
         </ul>
       </Section>
     </>
@@ -173,6 +206,7 @@ function Synthese({ d }: { d: Dossier }) {
         </ol>
         <p className="text-sm text-ink3">Les numéros renvoient à l'onglet Sources.</p>
       </Section>
+      {d.datasets.length > 0 && <Section id="s-chiffres" title="Les chiffres"><div className={cx('grid gap-4', d.datasets.length > 1 && 'lg:grid-cols-2')}>{d.datasets.map((x) => <DatasetChart key={x.id} data={x} />)}</div></Section>}
       <Section id="s-enjeux" title="Les principaux enjeux">
         <Points items={d.issues} />
       </Section>

@@ -1,8 +1,11 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
-import { ArrowLeft, FlaskConical } from 'lucide-react'
+import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { ArrowLeft, Bookmark, BookmarkCheck, FlaskConical } from 'lucide-react'
 import { CHOICES, percentages, total } from '../domain/tally'
 import type { Choice, Tally } from '../domain/types'
 import { href } from '../app/router'
+import { actions, useStore } from '../app/store'
+import type { ImageId } from '../domain/types'
+import { EditorialImage } from './brand'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -11,33 +14,15 @@ const fmtNum = new Intl.NumberFormat('fr-FR')
 export const date = (iso: string) => fmtDate.format(new Date(iso))
 export const num = (n: number) => fmtNum.format(n)
 export function ago(iso: string): string {
-  const d = Math.round((Date.now() - Date.parse(iso)) / 86_400_000)
+  // Écart en jours de calendrier, dans le fuseau de la personne.
+  const day = (x: Date) => Math.round(new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime() / 86_400_000)
+  const d = day(new Date()) - day(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T12:00') : new Date(iso))
   if (d <= 0) return "aujourd'hui"
   return d === 1 ? 'hier' : `il y a ${d} jours`
 }
 
-/** Symbole provisoire d'AGORA : une arche, redessinée d'après les planches de référence. */
-export function Arch({ className, tone = 'brand' }: { className?: string; tone?: 'brand' | 'light' }) {
-  const id = useId()
-  return (
-    <svg viewBox="0 0 48 46" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={tone === 'light' ? '#b7a8fd' : '#6246ea'} />
-          <stop offset="1" stopColor={tone === 'light' ? '#b7a8fd' : '#a78bfa'} stopOpacity={tone === 'light' ? 0.15 : 0.25} />
-        </linearGradient>
-      </defs>
-      <path d="M0 46V24a24 24 0 0 1 48 0v22H36V24a12 12 0 0 0-24 0v22z" fill={`url(#${id})`} />
-    </svg>
-  )
-}
-
-export function Wordmark({ className }: { className?: string }) {
-  return <span className={cx('font-semibold tracking-[0.32em] text-ink', className)}>AGORA</span>
-}
-
 const btnBase =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[0.95rem] font-semibold disabled:cursor-not-allowed disabled:opacity-50'
 const btnTone = {
   primary: 'bg-accent text-white hover:bg-[#5237d6]',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface2',
@@ -86,7 +71,7 @@ export function Notice({ title, children, tone = 'info' }: { title?: string; chi
   )
 }
 
-export function PageHeader({ eyebrow, title, intro, back, children }: { eyebrow?: string; title: string; intro?: ReactNode; back?: { href: string; label: string }; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, intro, back, children, compact }: { eyebrow?: string; title: string; intro?: ReactNode; back?: { href: string; label: string }; children?: ReactNode; compact?: boolean }) {
   return (
     <header className="flex flex-col gap-2 pt-2">
       {back && (
@@ -96,7 +81,7 @@ export function PageHeader({ eyebrow, title, intro, back, children }: { eyebrow?
         </a>
       )}
       {eyebrow && <p className="eyebrow text-accentink">{eyebrow}</p>}
-      <h1 id="page-title" tabIndex={-1} className="font-serif text-[1.9rem] leading-[1.12] font-medium text-ink outline-none sm:text-4xl">
+      <h1 id="page-title" tabIndex={-1} className={cx('font-serif font-medium text-ink outline-none', compact ? 'text-[1.3rem] leading-snug sm:text-2xl' : 'text-[1.9rem] leading-[1.12] sm:text-4xl')}>
         {title}
       </h1>
       {intro && <p className="max-w-[62ch] text-ink2">{intro}</p>}
@@ -118,7 +103,15 @@ export function Section({ title, action, children, id }: { title: string; action
 }
 
 export const CHOICE_LABEL: Record<Choice, string> = { pour: 'Pour', contre: 'Contre', blanc: 'Blanc' }
-const BAR: Record<Choice, string> = { pour: 'bg-pour', contre: 'bg-contre', blanc: 'bg-blanc' }
+/**
+ * Habillage des trois choix. Même construction pour chacun : aucune forme, taille ou graisse
+ * ne distingue une position d'une autre. Le gris BLANC, trop clair seul, porte un liseré.
+ */
+export const CHOICE_TONE: Record<Choice, { soft: string; ink: string; solid: string; border: string; fill: string }> = {
+  pour: { soft: 'bg-poursoft', ink: 'text-pourink', solid: 'bg-pour text-onpour', border: 'border-pour', fill: 'bg-pour' },
+  contre: { soft: 'bg-contresoft', ink: 'text-contreink', solid: 'bg-contre text-oncontre', border: 'border-contre', fill: 'bg-contre' },
+  blanc: { soft: 'bg-blancsoft', ink: 'text-blancink', solid: 'bg-blanc text-onblanc ring-1 ring-inset ring-blancedge', border: 'border-blancedge', fill: 'bg-blanc ring-1 ring-inset ring-blancedge' },
+}
 
 /** Répartition POUR / CONTRE / BLANC, lisible sans la couleur (libellé, pourcentage et nombre). */
 export function VoteBars({ tally, compact }: { tally: Tally; compact?: boolean }) {
@@ -131,7 +124,7 @@ export function VoteBars({ tally, compact }: { tally: Tally; compact?: boolean }
         <div key={c} className="grid grid-cols-[4.2rem_1fr_auto] items-center gap-2 text-sm">
           <dt className="font-semibold text-ink">{CHOICE_LABEL[c]}</dt>
           <div className="h-2.5 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
-            <div className={cx('h-full rounded-full', BAR[c])} style={{ width: `${pct[c]}%` }} />
+            <div className={cx('grow-x h-full rounded-full', CHOICE_TONE[c].fill)} style={{ width: `${pct[c]}%` }} />
           </div>
           <dd className="num text-right text-ink2">
             <span className="font-semibold text-ink">{pct[c]} %</span>
@@ -168,4 +161,50 @@ export function NotFound({ what = 'Cette page' }: { what?: string }) {
       <LinkButton href={href('accueil')} className="self-start">Revenir à l'accueil</LinkButton>
     </>
   )
+}
+
+/** Pose data-in quand l'élément entre à l'écran : apparition des cartes, départ des graphiques. */
+export function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const show = () => el.setAttribute('data-in', '')
+    if (!('IntersectionObserver' in window)) return show()
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { show(); io.disconnect() } }, { rootMargin: '0px 0px -6% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return ref
+}
+
+export function Reveal({ i = 0, as: Tag = 'div', className, children }: { i?: number; as?: 'div' | 'li' | 'section'; className?: string; children: ReactNode }) {
+  const ref = useReveal<HTMLDivElement>()
+  const T = Tag as 'div'
+  return <T ref={ref} className={cx('reveal', className)} style={{ '--i': i } as React.CSSProperties}>{children}</T>
+}
+
+/** Ouverture illustrée des pages intérieures. L'image est décorative. */
+export function Banner({ photo, position, ...p }: { photo: ImageId; position?: string } & Parameters<typeof PageHeader>[0]) {
+  return (
+    <div className="banner px-5 pb-7 sm:px-8 sm:pb-9">
+      <EditorialImage photo={photo} eager position={position} className="banner-img" />
+      <div className="md:max-w-[56%]"><PageHeader {...p} /></div>
+    </div>
+  )
+}
+
+export function SaveButton({ id, label }: { id: string; label: string }) {
+  const { saved } = useStore()
+  const on = saved.includes(id)
+  const Icon = on ? BookmarkCheck : Bookmark
+  return (
+    <Button tone="secondary" aria-pressed={on} onClick={() => actions.toggleSaved(id)} aria-label={on ? `Retirer des enregistrés : ${label}` : `Enregistrer : ${label}`}>
+      <Icon size={17} aria-hidden="true" /> {on ? 'Enregistré' : 'Enregistrer'}
+    </Button>
+  )
+}
+
+export function DraftBadge() {
+  return <Badge tone="sand">Brouillon IA, à relire</Badge>
 }

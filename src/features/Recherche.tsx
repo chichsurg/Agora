@@ -3,10 +3,11 @@ import { Search } from 'lucide-react'
 import { href } from '../app/router'
 import { allProposals, useStore } from '../app/store'
 import { consultations, debates, dossiers } from '../data/demo'
+import { articles } from '../data/articles'
 import { search, type ResultKind, type Searchable } from '../domain/search'
 import { Badge, Empty, inputClass, PageHeader } from '../ui/kit'
 
-const KIND: Record<ResultKind, string> = { dossier: 'Dossier', consultation: 'Consultation', debat: 'Débat', proposition: 'Proposition' }
+const KIND: Record<ResultKind, string> = { dossier: 'Dossier', article: 'Article', consultation: 'Consultation', debat: 'Débat', proposition: 'Proposition' }
 const SUGGESTIONS = ['référendum', 'tirage au sort', 'vote blanc', 'pétition']
 
 // Conserve la dernière recherche quand on revient d'un résultat.
@@ -19,6 +20,7 @@ export function Recherche() {
 
   const index: Searchable[] = [
     ...dossiers.map((d) => ({ kind: 'dossier' as const, id: d.id, title: d.title, body: [d.summary, d.theme, ...d.facts.map((f) => f.text), ...d.issues.map((i) => i.title)].join(' ') })),
+    ...articles.map((a) => ({ kind: 'article' as const, id: a.id, title: a.title, body: [a.lead, ...a.sections.flatMap((x) => [x.title, ...x.paragraphs.map((p) => p.text)])].join(' ') })),
     ...consultations.map((c) => ({ kind: 'consultation' as const, id: c.id, title: c.question, body: `${c.title} ${c.context}` })),
     ...debates.map((d) => ({ kind: 'debat' as const, id: d.id, title: d.title, body: d.prompt })),
     ...allProposals(s).map((p) => ({ kind: 'proposition' as const, id: p.id, title: p.title, body: `${p.problem} ${p.solution}` })),
@@ -28,7 +30,7 @@ export function Recherche() {
 
   return (
     <>
-      <PageHeader eyebrow="Rechercher" title="Recherche" intro="Dossiers, consultations, débats et propositions." />
+      <PageHeader eyebrow="Rechercher" title="Recherche" intro="Dossiers, articles, consultations, débats et propositions." />
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative">
         <label htmlFor="q" className="sr-only">Rechercher dans AGORA</label>
         <Search size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink3" aria-hidden="true" />

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/fraunces/opsz.css";
 
 /* Mise en page : colonne de lecture mobile d'abord, barre d'onglets basse ;
    rail latéral à partir de 1024px. Toutes les couleurs passent par ces jetons. */
@@ -6,7 +8,7 @@
   --bg: #f6f4ef;          /* ivoire Institutions */
   --surface: #ffffff;
   --surface2: #efecf8;
-  --ink: #0f1b3d;         /* bleu République */
+  --ink: #0f183d;         /* bleu République (harmonise l'ancien jeton #0f1b3d) */
   --ink2: #414b6d;
   --ink3: #5f6787;
   --line: #e1dde9;
@@ -15,20 +17,27 @@
   --soft: #e9e6ff;        /* lavande Dialogue */
   --lav: #a78bfa;
   --sand: #cdb9a3;
-  --night: #0f1b3d;
-  --pour: #6246ea;
-  --contre: #0f1b3d;
-  --blanc: #cdb9a3;
+  --night: #0f183d;
+  /* Participation. Trois familles de même construction : aplat, texte lisible, fond doux, texte sur aplat.
+     Aucune n'emprunte une couleur d'état (succès, erreur). Contrastes vérifiés par src/ui/contrast.test.ts. */
+  --pour: #6246ea;   --pour-ink: #5237d6;   --pour-soft: #eeebfd;   --on-pour: #ffffff;
+  --contre: #b94e34; --contre-ink: #9a3e28; --contre-soft: #f8ece8; --on-contre: #ffffff;
+  --blanc: #c0c5ce;  --blanc-ink: #4f5563;  --blanc-soft: #eef0f3;  --on-blanc: #0f183d;
+  --blanc-edge: #717888; /* le gris BLANC est trop clair pour se détacher seul : il porte un liseré */
+  --map-0: #eceaf8; --map-1: #c9bffb; --map-2: #927ff2; --map-3: #4a36c4;
+  --chart: #a99bf3; --chart-max: #1f2a6b; --chart-3: #cfc5ff;
   --alert: #b3261e;
   --alert-soft: #fbeceb;
-  --shadow: 0 1px 2px rgb(15 27 61 / 0.05), 0 8px 24px -12px rgb(15 27 61 / 0.14);
+  --shadow: 0 1px 2px rgb(15 24 61 / 0.05), 0 8px 24px -12px rgb(15 24 61 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0a1230; --surface: #121c42; --surface2: #1a2553; --ink: #f3f1fa; --ink2: #c3c7e0;
     --ink3: #979dc0; --line: #28335f; --accent: #6246ea; --accent-ink: #b7a8fd; --soft: #25215f;
-    --lav: #a78bfa; --sand: #cdb9a3; --night: #060c24; --pour: #9480f8; --contre: #f3f1fa;
-    --blanc: #cdb9a3; --alert: #ffb4ab; --alert-soft: #3d1614;
+    --lav: #a78bfa; --sand: #cdb9a3; --night: #060c24; --pour: #9c8cf9; --pour-ink: #c4b8ff; --pour-soft: #262063; --on-pour: #0a1230;
+    --contre: #e07a5f; --contre-ink: #f2a68f; --contre-soft: #3a2027; --on-contre: #0a1230;
+    --blanc: #8e95a3; --blanc-ink: #c9ced8; --blanc-soft: #232b48; --on-blanc: #0a1230; --blanc-edge: #8e95a3;
+    --map-0: #232d5c; --map-1: #453b9a; --map-2: #7463e6; --map-3: #b7a8fd; --chart: #6f5fe0; --chart-max: #c4b8ff; --chart-3: #4a3fa8; --alert: #ffb4ab; --alert-soft: #3d1614;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
@@ -36,8 +45,10 @@
 :root[data-theme="dark"] {
   --bg: #0a1230; --surface: #121c42; --surface2: #1a2553; --ink: #f3f1fa; --ink2: #c3c7e0;
   --ink3: #979dc0; --line: #28335f; --accent: #6246ea; --accent-ink: #b7a8fd; --soft: #25215f;
-  --lav: #a78bfa; --sand: #cdb9a3; --night: #060c24; --pour: #9480f8; --contre: #f3f1fa;
-  --blanc: #cdb9a3; --alert: #ffb4ab; --alert-soft: #3d1614;
+  --lav: #a78bfa; --sand: #cdb9a3; --night: #060c24; --pour: #9c8cf9; --pour-ink: #c4b8ff; --pour-soft: #262063; --on-pour: #0a1230;
+  --contre: #e07a5f; --contre-ink: #f2a68f; --contre-soft: #3a2027; --on-contre: #0a1230;
+  --blanc: #8e95a3; --blanc-ink: #c9ced8; --blanc-soft: #232b48; --on-blanc: #0a1230; --blanc-edge: #8e95a3;
+  --map-0: #232d5c; --map-1: #453b9a; --map-2: #7463e6; --map-3: #b7a8fd; --chart: #6f5fe0; --chart-max: #c4b8ff; --chart-3: #4a3fa8; --alert: #ffb4ab; --alert-soft: #3d1614;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
@@ -57,12 +68,24 @@
   --color-sand: var(--sand);
   --color-night: var(--night);
   --color-pour: var(--pour);
+  --color-pourink: var(--pour-ink);
+  --color-poursoft: var(--pour-soft);
+  --color-onpour: var(--on-pour);
   --color-contre: var(--contre);
+  --color-contreink: var(--contre-ink);
+  --color-contresoft: var(--contre-soft);
+  --color-oncontre: var(--on-contre);
   --color-blanc: var(--blanc);
+  --color-blancink: var(--blanc-ink);
+  --color-blancsoft: var(--blanc-soft);
+  --color-onblanc: var(--on-blanc);
+  --color-blancedge: var(--blanc-edge);
+  --color-chart: var(--chart);
+  --color-chartmax: var(--chart-max);
   --color-alert: var(--alert);
   --color-alertsoft: var(--alert-soft);
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
   --shadow-card: var(--shadow);
 }
 
@@ -94,3 +117,93 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* --- Marque et scène d'accueil (REF-14) --- */
+.theme-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-light { display: none; }
+  :root:not([data-theme="light"]) .theme-dark { display: block; }
+}
+:root[data-theme="dark"] .theme-light { display: none; }
+:root[data-theme="dark"] .theme-dark { display: block; }
+
+
+.search-pill { background: rgb(255 255 255 / 0.93); color: #5f6787; box-shadow: 0 6px 20px -8px rgb(15 24 61 / 0.35); }
+.hero { background: #1b2350; }
+/* Mobile : cadrage sur le dôme ; grand écran : panorama entier, titre sur la partie sombre (REF-14). */
+.hero-photo { inset: 0; width: 100%; height: 100%; object-position: 64% 0%; }
+.hero-veil { background: linear-gradient(180deg, rgb(246 244 239 / 0.8) 0%, rgb(246 244 239 / 0.35) 11%, rgb(15 24 61 / 0.05) 18%, rgb(15 24 61 / 0.42) 32%, rgb(15 24 61 / 0.7) 62%, rgb(35 32 110 / 0.9) 84%, rgb(60 46 170 / 0.96) 100%); }
+.hero-curve { background: var(--bg); clip-path: ellipse(72% 100% at 50% 100%); }
+@media (min-width: 64rem) {
+  /* L'image s'arrête derrière la colonne latérale ; le ciel est prolongé par un dégradé. */
+  .hero { background: linear-gradient(180deg, #8c90d4 0%, #b9a4d2 26%, #efc6ab 55%, #6d5560 82%, #2a2438 100%); }
+  .hero-photo { left: -7%; right: auto; width: 90%; object-position: 50% 0%; mask-image: linear-gradient(90deg, #000 84%, transparent); animation: drift 18s ease-out both; transform-origin: 60% 40%; }
+  .hero-veil {
+    background:
+      linear-gradient(0deg, var(--bg) 5%, color-mix(in srgb, var(--bg) 0%, transparent) 26%),
+      linear-gradient(90deg, rgb(15 24 61 / 0.86) 0%, rgb(15 24 61 / 0.62) 26%, rgb(15 24 61 / 0.1) 48%, rgb(15 24 61 / 0) 100%);
+  }
+}
+@keyframes drift { from { transform: scale(1.05); } to { transform: none; } }
+
+/* Rail latéral : voile lavande de REF-14. */
+.rail { background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--soft) 55%, var(--surface)) 100%); }
+
+.map-area { cursor: pointer; transition: fill 0.2s; }
+@media (hover: hover) { g:hover > .map-area { filter: brightness(0.93); } }
+
+.reel-scene { animation: scene 0.55s ease-out both; }
+@keyframes scene { from { opacity: 0.2; transform: scale(1.05); clip-path: ellipse(60% 40% at 50% 100%); } to { opacity: 1; transform: none; clip-path: ellipse(150% 150% at 50% 100%); } }
+.reel-bar { width: 100%; transform-origin: left; animation: growx linear both; }
+
+/* --- Bandeau des pages intérieures : image à droite fondue dans l'ivoire (planches REF-10 à REF-15) --- */
+.banner { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.5rem; background: var(--surface); border: 1px solid var(--line); }
+.banner-img { position: absolute; z-index: -1; inset: 0 0 auto 0; width: 100%; height: 9.5rem; object-fit: cover; }
+.banner { padding-top: 8rem; }
+.banner::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 9.6rem; background: linear-gradient(180deg, transparent 45%, var(--surface) 98%); }
+@media (min-width: 48rem) {
+  .banner { padding-top: 1.5rem; }
+  .banner-img { inset: 0 0 0 auto; width: 56%; height: 100%; }
+  .banner::after { inset: 0; height: 100%; background: linear-gradient(90deg, var(--surface) 46%, color-mix(in srgb, var(--surface) 78%, transparent) 60%, color-mix(in srgb, var(--surface) 0%, transparent) 86%); }
+}
+
+/* --- Mouvement : court, fonctionnel, coupé par prefers-reduced-motion --- */
+.lift { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+.lift img { transition: transform 0.5s ease; }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(15 24 61 / 0.05), 0 18px 36px -16px rgb(15 24 61 / 0.28); border-color: var(--lav); }
+  .lift:hover img { transform: scale(1.035); }
+}
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease, transform 0.45s ease; transition-delay: calc(var(--i, 0) * 60ms); }
+.reveal[data-in] { opacity: 1; transform: none; }
+.grow-x { transform-origin: left; animation: growx 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.grow-y { transform-box: fill-box; transform-origin: bottom; animation: growy 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 0.9s ease-out both; }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes growy { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+/* Les graphiques ne s'animent qu'une fois visibles. */
+[data-chart]:not([data-in]) :is(.grow-x, .grow-y, .draw) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .lift:hover, .lift:hover img { transform: none; } }
+
+/* Les icônes originales ont un tracé bleu nuit : en thème sombre, elles reposent sur une pastille claire. */
+.icon-tile { background: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .icon-tile { background: #fbfaff; } }
+:root[data-theme="dark"] .icon-tile { background: #fbfaff; }
+
+/* Le titre reçoit le focus à chaque changement d'écran (lecteurs d'écran) : pas d'anneau visible. */
+#page-title:focus-visible { outline: none; }
+
+/* --- Participation : choix de vote, arguments, étapes --- */
+/* Un choix (radio ou case) reste un vrai champ de formulaire, masqué visuellement ;
+   son étiquette porte l'anneau de focus clavier. */
+.choice:has(:focus-visible) { outline: 3px solid var(--lav); outline-offset: 2px; }
+.choice { transition: background-color 0.15s, border-color 0.15s, transform 0.1s; }
+.choice:active, .press:active { transform: scale(0.985); }
+.press { transition: transform 0.1s, background-color 0.15s; }
+/* Barre d'actions collée au-dessus des onglets sur mobile : le pouce atteint « Continuer ». */
+.action-bar { position: sticky; bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px)); z-index: 20; }
+@media (min-width: 64rem) { .action-bar { position: static; } }
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.pop { animation: pop 0.25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .press:active, .choice:active { transform: none; } }

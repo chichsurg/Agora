@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { actions, allArguments, allProposals, useStore } from '../app/store'
+import { articles } from '../data/articles'
 import { consultations, dossiers } from '../data/demo'
 import { nextStatus, statusLabel } from '../domain/proposals'
 import { phase } from '../domain/tally'
@@ -12,6 +13,7 @@ export function Admin() {
   const pending = s.reports.filter((r) => !r.resolved)
   const appeals = Object.entries(s.moderation).filter(([, m]) => m.appeal)
   const now = new Date()
+  const contents = [...dossiers.map((d) => ({ key: `dossier-${d.id}`, kind: 'Dossier', title: d.title, sources: d.sources })), ...articles.map((a) => ({ key: `article-${a.id}`, kind: 'Article', title: a.title, sources: a.sources }))]
 
   return (
     <>
@@ -72,12 +74,23 @@ export function Admin() {
 
           <Section id="ad-contenus" title="Contenus éditoriaux">
             <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
-              {dossiers.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
-                  <span className="font-semibold text-ink">Dossier · {d.title}</span>
-                  <Badge tone={d.editorial === 'valide' ? 'soft' : 'sand'}>{d.editorial === 'valide' ? 'Validé' : 'À relire (brouillon IA)'}</Badge>
-                </li>
-              ))}
+              {contents.map((d) => {
+                const done = d.sources.filter((x) => s.checkedSources.includes(x.url)).length
+                const ok = s.reviewed.includes(d.key)
+                return (
+                  <li key={d.key} className="p-4">
+                    <details>
+                      <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2"><span className="font-semibold text-ink">{d.kind} · {d.title}</span><Badge tone={ok ? 'soft' : 'sand'}>{ok ? 'Relu (démonstration)' : `À relire, ${done}/${d.sources.length} sources`}</Badge></summary>
+                      <ul className="flex flex-col gap-1 pt-2">
+                        {d.sources.map((x) => (
+                          <li key={x.url}><label className="flex min-h-11 items-center gap-3 text-[0.95rem]"><input type="checkbox" className="size-5 accent-accent" checked={s.checkedSources.includes(x.url)} onChange={() => actions.toggleSourceCheck(x.url)} /><span>Vérifiée : <a href={x.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-accentink underline">{x.title}</a></span></label></li>
+                        ))}
+                      </ul>
+                      <Button tone="secondary" className="mt-2" disabled={!ok && done < d.sources.length} onClick={() => actions.markReviewed(d.key, d.title, d.sources.map((x) => x.url))}>{ok ? 'Annuler la relecture' : 'Marquer comme relu'}</Button>
+                    </details>
+                  </li>
+                )
+              })}
               {consultations.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-4">
                   <span className="font-semibold text-ink">Consultation · {c.title}</span>
@@ -85,7 +98,7 @@ export function Admin() {
                 </li>
               ))}
             </ul>
-            <p className="text-sm text-ink3">La création et la publication de dossiers et de consultations arriveront avec la version connectée.</p>
+            <p className="text-sm text-ink3">La relecture enregistrée ici reste dans ce navigateur : le statut public « brouillon » ne change que dans le code source. La création de dossiers et de consultations arrivera avec la version connectée.</p>
           </Section>
 
           <Section id="ad-journal" title="Journal des opérations">

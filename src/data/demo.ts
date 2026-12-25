@@ -1,3 +1,5 @@
+import { abstentionReferendums, confiance } from './datasets'
+import { pillarDossiers } from './dossiers'
 import type { Argument, Consultation, Debate, Dossier, Proposal } from '../domain/types'
 
 // DONNÉES DE DÉMONSTRATION.
@@ -11,23 +13,34 @@ const at = (days: number) => new Date(Date.now() + days * DAY).toISOString()
 export const dossiers: Dossier[] = [
   {
     id: 'participation-citoyenne',
+    pillar: 'democratie',
+    photo: 'arche-citoyens',
+    datasets: [abstentionReferendums, confiance],
+    expertiseNeeded: ['Politiste spécialiste de la participation', 'Constitutionnaliste', 'Élu local', 'Praticien de la concertation'],
+    consequences: [
+      { title: 'Pour les citoyens', text: 'Plus d’occasions de peser, mais aussi plus de temps à consacrer à l’information.' },
+      { title: 'Pour les élus', text: 'Un rôle de préparation et d’explication renforcé, avec une marge de décision réduite sur certains sujets.' },
+    ],
+    costs: [{ title: 'Organisation', text: 'Scrutins, indemnisation des participants tirés au sort, information contradictoire. Le montant dépend du dispositif ; aucun chiffrage n’est avancé ici.' }],
+    uncertainties: ['Personne ne sait si une participation plus fréquente augmenterait ou réduirait l’abstention.', 'Les neuf référendums nationaux passés sont trop différents pour servir de modèle.'],
+    indicators: ['Taux de participation', 'Diversité des participants', 'Part des avis ayant reçu une réponse motivée'],
     title: 'La participation citoyenne',
     theme: 'Démocratie',
     summary:
-      "Référendum, tirage au sort, pétitions, débat public : quels outils permettent aux citoyens de peser sur les décisions entre deux élections, et avec quelles limites ?",
+      "Référendum, tirage au sort, pétitions, débat public : quels outils permettent aux citoyens de peser sur les décisions entre deux élections, et avec quelles limites ?",
     editorial: 'brouillon-ia',
     updatedAt: at(-2),
     facts: [
       {
-        text: "L'article 3 de la Constitution de 1958 dispose que « la souveraineté nationale appartient au peuple qui l'exerce par ses représentants et par la voie du référendum ».",
+        text: "L'article 3 de la Constitution de 1958 dispose que « la souveraineté nationale appartient au peuple qui l'exerce par ses représentants et par la voie du référendum ».",
         sourceIds: ['constitution'],
       },
       {
-        text: "Le dernier référendum national s'est tenu le 29 mai 2005, sur le traité établissant une Constitution pour l'Europe. Le « non » l'a emporté.",
+        text: "Le dernier référendum national s'est tenu le 29 mai 2005, sur le traité établissant une Constitution pour l'Europe. Le « non » l'a emporté.",
         sourceIds: ['conseil-constitutionnel'],
       },
       {
-        text: "Depuis la révision constitutionnelle de 2008, l'article 11 prévoit un référendum d'initiative partagée : il doit être proposé par un cinquième des parlementaires et soutenu par un dixième des électeurs inscrits.",
+        text: "Depuis la révision constitutionnelle de 2008, l'article 11 prévoit un référendum d'initiative partagée : il doit être proposé par un cinquième des parlementaires et soutenu par un dixième des électeurs inscrits.",
         sourceIds: ['constitution'],
       },
       {
@@ -49,19 +62,19 @@ export const dossiers: Dossier[] = [
     ],
     issues: [
       {
-        title: 'Qui participe réellement ?',
+        title: 'Qui participe réellement ?',
         text: "Les dispositifs ouverts à tous attirent surtout des personnes déjà engagées. Le tirage au sort cherche à corriger ce biais, mais il ne concerne que peu de monde à la fois.",
       },
       {
-        title: 'Que deviennent les avis rendus ?',
+        title: 'Que deviennent les avis rendus ?',
         text: "Une consultation sans suite visible peut décourager. La question du lien entre la parole citoyenne et la décision finale est centrale.",
       },
       {
-        title: 'Comment articuler participation et représentation ?',
+        title: 'Comment articuler participation et représentation ?',
         text: 'Les élus tiennent leur légitimité du vote. Les dispositifs participatifs peuvent la compléter ou entrer en tension avec elle.',
       },
       {
-        title: "Comment garantir une information équilibrée ?",
+        title: "Comment garantir une information équilibrée ?",
         text: "La qualité d'une délibération dépend des informations fournies aux participants et de la pluralité des intervenants entendus.",
       },
     ],
@@ -80,9 +93,10 @@ export const dossiers: Dossier[] = [
       },
       {
         title: 'Agir d’abord à l’échelle locale',
-        text: "Cette approche considère que la participation est plus concrète dans la commune ou le quartier : budgets participatifs, conseils de quartier, concertations de projet.",
+        text: "Cette approche considère que la participation est plus concrète dans la commune ou le quartier : budgets participatifs, conseils de quartier, concertations de projet.",
       },
     ],
+    thesis: 'Donner aux citoyens des moyens permanents de peser sur les décisions entre deux élections.',
     argsFor: [
       { title: 'Légitimité', text: "Associer les citoyens aux décisions peut renforcer leur acceptation, y compris lorsqu'elles sont difficiles." },
       { title: 'Diversité des points de vue', text: "Des participants aux parcours variés peuvent faire émerger des problèmes ou des solutions que les décideurs n'avaient pas identifiés." },
@@ -97,7 +111,7 @@ export const dossiers: Dossier[] = [
     expertAnalyses: [],
     sources: [
       { id: 'constitution', title: 'Texte intégral de la Constitution du 4 octobre 1958', publisher: 'Conseil constitutionnel', url: 'https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur' },
-      { id: 'conseil-constitutionnel', title: 'Référendums : décisions et proclamations des résultats', publisher: 'Conseil constitutionnel', url: 'https://www.conseil-constitutionnel.fr' },
+      { id: 'conseil-constitutionnel', title: 'Référendums : décisions et proclamations des résultats', publisher: 'Conseil constitutionnel', url: 'https://www.conseil-constitutionnel.fr' },
       { id: 'ccc', title: 'Site de la Convention citoyenne pour le climat', publisher: 'Convention citoyenne pour le climat', url: 'https://www.conventioncitoyennepourleclimat.fr' },
       { id: 'cese', title: 'Conventions citoyennes et pétitions', publisher: 'Conseil économique, social et environnemental', url: 'https://www.lecese.fr' },
       { id: 'cndp', title: 'Missions et histoire de la CNDP', publisher: 'Commission nationale du débat public', url: 'https://www.debatpublic.fr' },
@@ -105,15 +119,26 @@ export const dossiers: Dossier[] = [
   },
   {
     id: 'vote-blanc',
+    pillar: 'democratie',
+    photo: 'urne',
+    datasets: [],
+    expertiseNeeded: ['Constitutionnaliste', 'Spécialiste des comportements électoraux', 'Président de bureau de vote'],
+    consequences: [
+      { title: 'Pour l’électeur', text: 'Son refus des options proposées pèserait sur le résultat au lieu d’être seulement recensé.' },
+      { title: 'Pour la décision', text: 'Des seuils deviennent plus difficiles à atteindre : il faut prévoir ce qui se passe ensuite.' },
+    ],
+    costs: [{ title: 'Nouveau scrutin', text: 'Si un vote doit être recommencé, son organisation a un coût qui n’est pas chiffré dans ce dossier.' }],
+    uncertainties: ['On ignore combien d’abstentionnistes voteraient blanc si ce vote avait un effet.'],
+    indicators: ['Part des votes blancs', 'Taux de participation', 'Nombre de textes reformulés'],
     title: 'Le vote blanc',
     theme: 'Institutions',
     summary:
-      "Voter blanc, c'est se déplacer sans choisir aucun candidat ni aucune réponse. Ce vote est décompté à part depuis 2014, mais il ne pèse pas sur le résultat. Faut-il aller plus loin ?",
+      "Voter blanc, c'est se déplacer sans choisir aucun candidat ni aucune réponse. Ce vote est décompté à part depuis 2014, mais il ne pèse pas sur le résultat. Faut-il aller plus loin ?",
     editorial: 'brouillon-ia',
     updatedAt: at(0),
     facts: [
       {
-        text: "La loi du 21 février 2014 « visant à reconnaître le vote blanc aux élections » a modifié l'article L. 65 du code électoral : les bulletins blancs sont décomptés séparément des bulletins nuls et annexés au procès-verbal.",
+        text: "La loi du 21 février 2014 « visant à reconnaître le vote blanc aux élections » a modifié l'article L. 65 du code électoral : les bulletins blancs sont décomptés séparément des bulletins nuls et annexés au procès-verbal.",
         sourceIds: ['loi-2014'],
       },
       {
@@ -125,24 +150,25 @@ export const dossiers: Dossier[] = [
         sourceIds: ['loi-2014', 'an-rapport'],
       },
       {
-        text: "Au second tour de l'élection présidentielle de 2017, plus de 3 millions de bulletins blancs ont été décomptés, soit environ 8,5 % des votants.",
+        text: "Au second tour de l'élection présidentielle de 2017, plus de 3 millions de bulletins blancs ont été décomptés, soit environ 8,5 % des votants.",
         sourceIds: ['resultats-2017'],
       },
       {
-        text: "Plusieurs propositions de loi visant à compter les votes blancs parmi les suffrages exprimés ont été déposées au Parlement. À la date de rédaction de ce dossier, nous n'avons trouvé aucune trace de l'adoption de l'une d'elles ; ce point reste à confirmer lors de la relecture.",
+        text: "Plusieurs propositions de loi visant à compter les votes blancs parmi les suffrages exprimés ont été déposées au Parlement. À la date de rédaction de ce dossier, nous n'avons trouvé aucune trace de l'adoption de l'une d'elles ; ce point reste à confirmer lors de la relecture.",
         sourceIds: ['an-rapport'],
       },
     ],
     issues: [
-      { title: 'Que signifie un vote blanc ?', text: "Il peut exprimer un refus de l'offre proposée, une hésitation ou une protestation. Le bulletin lui-même ne permet pas de distinguer ces intentions." },
+      { title: 'Que signifie un vote blanc ?', text: "Il peut exprimer un refus de l'offre proposée, une hésitation ou une protestation. Le bulletin lui-même ne permet pas de distinguer ces intentions." },
       { title: 'Blanc, nul, abstention', text: "Le vote blanc est un acte de participation. Le vote nul correspond à un bulletin irrégulier. L'abstention consiste à ne pas voter. Les trois sont comptés séparément." },
-      { title: 'Quel effet sur le résultat ?', text: "Compter les blancs parmi les suffrages exprimés changerait le calcul de la majorité. Il faudrait alors décider ce qui se passe si aucune option n'atteint le seuil requis." },
+      { title: 'Quel effet sur le résultat ?', text: "Compter les blancs parmi les suffrages exprimés changerait le calcul de la majorité. Il faudrait alors décider ce qui se passe si aucune option n'atteint le seuil requis." },
     ],
     viewpoints: [
       { title: 'Le compter comme un suffrage exprimé', text: "Selon cette approche, un électeur qui se déplace pour dire qu'aucune option ne lui convient exprime bien un choix, qui devrait peser dans le résultat." },
       { title: 'Conserver le décompte séparé', text: "Selon cette approche, une élection sert à désigner quelqu'un ou à trancher une question. Le décompte séparé informe sans empêcher la décision." },
       { title: 'Lui donner un effet au-delà d’un seuil', text: "Selon cette approche, le vote blanc ne devrait avoir de conséquence, par exemple un nouveau scrutin ou une question reformulée, que s'il dépasse un niveau fixé à l'avance." },
     ],
+    thesis: 'Compter les votes blancs dans le résultat, avec un effet sur la décision.',
     argsFor: [
       { title: 'Reconnaissance', text: 'Donner un effet au vote blanc reconnaîtrait la démarche de ceux qui participent sans adhérer à aucune option.' },
       { title: 'Participation', text: "Certains abstentionnistes pourraient revenir voter s'ils savaient que leur refus est pris en compte." },
@@ -160,16 +186,19 @@ export const dossiers: Dossier[] = [
       { id: 'resultats-2017', title: "Résultats définitifs du second tour de l'élection présidentielle 2017", publisher: 'Gouvernement (info.gouv.fr)', url: 'https://www.info.gouv.fr/resultats-definitifs-du-second-tour-de-l-election-presidentielle-2017-etablis-par-le-conseil' },
     ],
   },
+  ...pillarDossiers,
 ]
 
 /** Thèmes annoncés, sans contenu pour l'instant. */
-export const upcomingDossiers = ['Éducation', 'Environnement', 'Économie']
+export const upcomingDossiers = ['Éducation', 'Logement', 'Protection sociale', 'Biodiversité']
 
 export const consultations: Consultation[] = [
   {
     id: 'ric',
+    photo: 'fronton',
+    themes: ['democratie', 'institutions'],
     title: "Référendum d'initiative citoyenne",
-    question: "Faut-il permettre aux citoyens de déclencher eux-mêmes un référendum national ?",
+    question: "Faut-il permettre aux citoyens de déclencher eux-mêmes un référendum national ?",
     context:
       "Aujourd'hui, un référendum national ne peut être organisé qu'à l'initiative du Président de la République ou, depuis 2008, par une procédure partagée entre parlementaires et électeurs. Cette consultation porte sur le principe d'une initiative réservée aux seuls citoyens.",
     dossierId: 'participation-citoyenne',
@@ -189,8 +218,10 @@ export const consultations: Consultation[] = [
   },
   {
     id: 'assemblee-tiree-au-sort',
+    photo: 'arche-citoyens',
+    themes: ['democratie', 'institutions'],
     title: 'Assemblée citoyenne permanente',
-    question: 'Faut-il créer une assemblée citoyenne permanente, composée de personnes tirées au sort ?',
+    question: 'Faut-il créer une assemblée citoyenne permanente, composée de personnes tirées au sort ?',
     context:
       "Des conventions citoyennes ont été réunies ponctuellement en France. Cette consultation porte sur l'idée d'une assemblée permanente, renouvelée régulièrement, chargée de rendre des avis publics.",
     dossierId: 'participation-citoyenne',
@@ -210,10 +241,12 @@ export const consultations: Consultation[] = [
   },
   {
     id: 'vote-blanc-6r',
+    photo: 'panorama',
+    themes: ['institutions', 'democratie'],
     title: 'Reconnaissance du vote blanc',
-    question: 'Modèle 6EME REPUBLIC : le vote blanc doit-il pouvoir imposer la reformulation d’une question ?',
+    question: 'Modèle 6ÈME RÉPUBLIQUE : le vote blanc doit-il pouvoir imposer la reformulation d’une question ?',
     context:
-      "Cette consultation porte sur une règle proposée par le laboratoire 6EME REPUBLIC. Elle applique elle-même cette règle à titre d'étude : si le vote blanc arrive en tête, la question est considérée comme à reformuler.",
+      "Cette consultation porte sur une règle proposée par le laboratoire 6ÈME RÉPUBLIQUE. Elle s'applique cette règle à elle-même, à titre de démonstration : si le vote blanc arrive en tête, la question est considérée comme à reformuler.",
     dossierId: 'vote-blanc',
     opensAt: at(-40),
     closesAt: at(-10),
@@ -229,8 +262,10 @@ export const consultations: Consultation[] = [
   },
   {
     id: 'participation-16-ans',
+    photo: 'horizon',
+    themes: ['education', 'territoires', 'democratie'],
     title: 'Participation dès 16 ans',
-    question: 'Faut-il ouvrir les consultations locales aux jeunes dès 16 ans ?',
+    question: 'Faut-il ouvrir les consultations locales aux jeunes dès 16 ans ?',
     context: "Certaines démarches, comme les pétitions adressées au CESE, sont déjà ouvertes dès 16 ans. Cette consultation porte sur l'extension de ce principe aux consultations locales.",
     dossierId: 'participation-citoyenne',
     opensAt: at(6),
@@ -241,19 +276,65 @@ export const consultations: Consultation[] = [
     seed: { pour: 0, contre: 0, blanc: 0 },
     seedDaily: [],
   },
+  {
+    id: 'budgets-participatifs',
+    photo: 'ville',
+    themes: ['territoires', 'economie'],
+    title: 'Budgets participatifs',
+    question: 'Faut-il que chaque commune réserve une part de son budget à des projets choisis par les habitants ?',
+    context:
+      "Dans un budget participatif, les habitants proposent des projets puis votent pour ceux que la commune financera. Certaines communes en organisent déjà, de leur propre initiative. Cette consultation porte sur l'idée d'en faire une règle générale.",
+    opensAt: at(-6),
+    closesAt: at(8),
+    rule: 'standard',
+    argsFor: [
+      { title: 'Projets concrets', text: 'Les habitants voient le résultat de leur participation dans leur quartier.' },
+      { title: 'Apprentissage', text: 'Choisir entre des projets fait découvrir les contraintes d’un budget public.' },
+    ],
+    argsAgainst: [
+      { title: 'Liberté des communes', text: 'Une obligation nationale réduit la marge de décision des élus locaux.' },
+      { title: 'Participation inégale', text: 'Les habitants qui ont du temps et l’habitude de ces démarches risquent de peser davantage.' },
+    ],
+    seed: { pour: 204, contre: 187, blanc: 52 },
+    seedDaily: [61, 88, 74, 79, 70, 71],
+  },
+  {
+    id: 'debat-au-college',
+    photo: 'cercle',
+    themes: ['education'],
+    title: 'Apprendre à débattre',
+    question: 'Faut-il enseigner le débat contradictoire à tous les élèves dès le collège ?',
+    context:
+      "Cette consultation porte sur l'idée d'un apprentissage régulier du débat : préparer des arguments, écouter ceux des autres, défendre parfois une position qui n'est pas la sienne.",
+    opensAt: at(-2),
+    closesAt: at(19),
+    rule: 'standard',
+    argsFor: [
+      { title: 'Compétence utile', text: 'Savoir argumenter et écouter sert dans la vie citoyenne comme dans la vie professionnelle.' },
+      { title: 'Désaccord apaisé', text: 'S’exercer tôt peut aider à discuter sans s’affronter.' },
+    ],
+    argsAgainst: [
+      { title: 'Programmes chargés', text: 'Ajouter un enseignement suppose d’en réduire un autre ou d’allonger les journées.' },
+      { title: 'Formation des enseignants', text: 'Encadrer un débat demande une préparation que tous les enseignants n’ont pas reçue.' },
+    ],
+    seed: { pour: 96, contre: 71, blanc: 23 },
+    seedDaily: [84, 106],
+  },
 ]
 
 export const debates: Debate[] = [
   {
     id: 'tirage-au-sort',
-    title: "Le tirage au sort peut-il compléter l'élection ?",
-    prompt: "Assemblées citoyennes, jurys, conventions : le hasard est-il un bon moyen de désigner celles et ceux qui délibèrent ?",
+    photo: 'cercle',
+    title: "Le tirage au sort peut-il compléter l'élection ?",
+    prompt: "Assemblées citoyennes, jurys, conventions : le hasard est-il un bon moyen de désigner celles et ceux qui délibèrent ?",
     dossierId: 'participation-citoyenne',
   },
   {
     id: 'suites-des-consultations',
-    title: 'Que doit devenir un avis citoyen ?',
-    prompt: "Un avis rendu par des citoyens doit-il obliger les décideurs à répondre, à voter, ou seulement les éclairer ?",
+    photo: 'fronton',
+    title: 'Que doit devenir un avis citoyen ?',
+    prompt: "Un avis rendu par des citoyens doit-il obliger les décideurs à répondre, à voter, ou seulement les éclairer ?",
     dossierId: 'participation-citoyenne',
   },
 ]
@@ -271,15 +352,15 @@ export const demoArguments: Argument[] = [
     "Tout dépend du rôle confié. Pour rendre un avis public et argumenté, le tirage au sort fonctionne. Pour voter la loi, la question de la responsabilité se pose autrement.", 3, 141,
     { sourceUrl: 'https://www.lecese.fr' }),
   arg('a4', 'tirage-au-sort', 'Marc (démo)', 'contre',
-    "D'accord sur la diversité, mais qui choisit les experts entendus ? Celui qui organise les auditions pèse sur la conclusion.", 2, 56, { parentId: 'a1' }),
+    "D'accord sur la diversité, mais qui choisit les experts entendus ? Celui qui organise les auditions pèse sur la conclusion.", 2, 56, { parentId: 'a1' }),
   arg('a5', 'tirage-au-sort', 'Camille (démo)', 'pour',
     "C'est un vrai risque. Un comité de garants pluraliste et la publication de la liste des auditions permettent de le réduire.", 2, 38, { parentId: 'a1' }),
   arg('a6', 'suites-des-consultations', 'Léa (démo)', 'pour',
-    "Au minimum, les décideurs devraient répondre publiquement, point par point, dans un délai fixé à l'avance. Sans réponse, pourquoi participer une seconde fois ?", 5, 112),
+    "Au minimum, les décideurs devraient répondre publiquement, point par point, dans un délai fixé à l'avance. Sans réponse, pourquoi participer une seconde fois ?", 5, 112),
   arg('a7', 'suites-des-consultations', 'Hugo (démo)', 'contre',
     "Rendre l'avis contraignant reviendrait à donner le dernier mot à un groupe que personne n'a élu. Une obligation de réponse motivée me paraît suffisante.", 4, 84),
   arg('a8', 'suites-des-consultations', 'Nadia (démo)', 'nuance',
-    "On pourrait distinguer selon les sujets : avis simple pour les questions techniques, vote obligatoire du Parlement pour les propositions les plus soutenues.", 1, 63),
+    "On pourrait distinguer selon les sujets : avis simple pour les questions techniques, vote obligatoire du Parlement pour les propositions les plus soutenues.", 1, 63),
 ]
 
 export const demoProposals: Proposal[] = [

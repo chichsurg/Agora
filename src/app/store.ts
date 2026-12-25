@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { demoArguments, demoProposals } from '../data/demo'
 import { emptyState, localAdapter, type Persisted, type StorageAdapter } from '../data/storage'
+import { emptyPreferences, sanitizePreferences, type Preferences } from '../domain/preferences'
 import { nextStatus, statusLabel, type ProposalDraft } from '../domain/proposals'
 import type { Argument, Choice, Proposal, Stance } from '../domain/types'
 
@@ -61,6 +62,8 @@ export const actions = {
     delete votes[consultationId]
     set({ votes })
   },
+  toggleSaved: (key: string) => set({ saved: toggle(state.saved, key) }),
+  readAlerts: (ids: string[]) => set({ readAlerts: [...new Set([...state.readAlerts, ...ids])].slice(-200) }),
   toggleFollow: (consultationId: string) => set({ followed: toggle(state.followed, consultationId) }),
 
   postArgument: (debateId: string, stance: Stance, text: string, sourceUrl?: string, parentId?: string) =>
@@ -107,15 +110,28 @@ export const actions = {
     delete moderation[argumentId]
     set({ moderation, journal: log('Argument rétabli', `Argument ${argumentId}, après contestation`) })
   },
+  toggleSourceCheck: (url: string) =>
+    set({ checkedSources: toggle(state.checkedSources, url), journal: log(state.checkedSources.includes(url) ? 'Vérification annulée' : 'Source vérifiée', url) }),
+  /** Un contenu n'est marqué relu que si toutes ses sources ont été vérifiées. */
+  markReviewed: (key: string, title: string, urls: string[]) => {
+    if (!state.reviewed.includes(key) && !urls.every((u) => state.checkedSources.includes(u))) return
+    set({ reviewed: toggle(state.reviewed, key), journal: log(state.reviewed.includes(key) ? 'Relecture annulée' : 'Contenu relu', title) })
+  },
   advanceProposal: (p: Proposal) => {
     const next = nextStatus(p.status)
     if (!next) return
     set({ proposalStatus: { ...state.proposalStatus, [p.id]: next }, journal: log('Proposition avancée', `« ${p.title} » → ${statusLabel(next)}`) })
   },
 
+  // Personnalisation : jamais croisée avec les votes.
+  savePreferences: (answers: Pick<Preferences, 'themes' | 'frequency' | 'situation' | 'age' | 'territory' | 'alerts'>) =>
+    set({ prefs: sanitizePreferences({ ...answers, status: 'termine', updatedAt: now() }) }),
+  skipOnboarding: () => { if (state.prefs.status === 'jamais-vu') set({ prefs: { ...state.prefs, status: 'passe' } }) },
+  erasePreferences: () => set({ prefs: emptyPreferences('passe') }),
+
   eraseAll: () => {
     adapter.clear()
-    state = emptyState()
+    state = { ...emptyState(), prefs: emptyPreferences('passe') }
     listeners.forEach((l) => l())
   },
 }
