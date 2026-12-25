@@ -5,13 +5,8 @@ import { consultations, debates, dossiers } from '../data/demo'
 import { articles } from '../data/articles'
 import territoires from '../data/territoires.json'
 import { AGES, FREQUENCIES, SITUATIONS, themeLabel } from '../domain/preferences'
+import { ThemeSegment } from '../ui/theme-switch'
 import { Button, Card, CHOICE_LABEL, cx, Empty, Field, inputClass, LinkButton, Notice, PageHeader, Section } from '../ui/kit'
-
-const THEMES = [
-  { id: 'system', label: 'Automatique' },
-  { id: 'light', label: 'Clair' },
-  { id: 'dark', label: 'Sombre' },
-] as const
 
 export function Profil() {
   const s = useStore()
@@ -80,14 +75,8 @@ export function Profil() {
       </Section>
 
       <Section id="pf-theme" title="Affichage">
-        <div role="radiogroup" aria-label="Thème" className="grid grid-cols-3 gap-1 rounded-xl bg-surface2 p-1">
-          {THEMES.map((t) => (
-            <button key={t.id} type="button" role="radio" aria-checked={s.theme === t.id} onClick={() => actions.setTheme(t.id)}
-              className={cx('min-h-11 rounded-lg text-sm font-semibold', s.theme === t.id ? 'bg-surface text-ink shadow-card' : 'text-ink2')}>
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <ThemeSegment name="Mode d'affichage" />
+        <p className="text-sm text-ink3">« Auto » suit le réglage de votre appareil.</p>
       </Section>
 
       <Section id="pf-votes" title="Vos participations">

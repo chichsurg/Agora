@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { ArrowLeft, Bookmark, BookmarkCheck, FlaskConical } from 'lucide-react'
 import { CHOICES, percentages, total } from '../domain/tally'
 import type { Choice, Tally } from '../domain/types'
@@ -6,6 +6,7 @@ import { href } from '../app/router'
 import { actions, useStore } from '../app/store'
 import type { ImageId } from '../domain/types'
 import { EditorialImage } from './brand'
+import { toast } from './toast'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -199,12 +200,47 @@ export function SaveButton({ id, label }: { id: string; label: string }) {
   const on = saved.includes(id)
   const Icon = on ? BookmarkCheck : Bookmark
   return (
-    <Button tone="secondary" aria-pressed={on} onClick={() => actions.toggleSaved(id)} aria-label={on ? `Retirer des enregistrés : ${label}` : `Enregistrer : ${label}`}>
-      <Icon size={17} aria-hidden="true" /> {on ? 'Enregistré' : 'Enregistrer'}
+    <Button tone="secondary" aria-pressed={on} onClick={() => { actions.toggleSaved(id); toast(on ? 'Retiré de vos enregistrés' : 'Enregistré', on ? undefined : { label: 'Voir', to: href('profil') }) }} aria-label={on ? `Retirer des enregistrés : ${label}` : `Enregistrer : ${label}`}>
+      <Icon key={String(on)} size={17} className={on ? 'pop' : ''} aria-hidden="true" /> {on ? 'Enregistré' : 'Enregistrer'}
     </Button>
   )
 }
 
 export function DraftBadge() {
   return <Badge tone="sand">Brouillon IA, à relire</Badge>
+}
+
+/** Nombre qui se compte à son apparition. Les lecteurs d'écran reçoivent directement la valeur finale. */
+export function CountUp({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [shown, setShown] = useState(value)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || value < 5 || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value)
+    let raf = 0
+    const io = new IntersectionObserver((e) => {
+      if (!e.some((x) => x.isIntersecting)) return
+      io.disconnect()
+      const t0 = performance.now()
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 800)
+        setShown(Math.round(value * (1 - (1 - k) ** 3)))
+        if (k < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    })
+    io.observe(el)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [value])
+  return <span ref={ref}><span aria-hidden="true">{num(shown)}</span><span className="sr-only">{num(value)}</span></span>
+}
+
+/** Un bulletin entre dans l'arche. Même animation, même couleur, quel que soit le vote. */
+export function VoteSeal() {
+  return (
+    <svg viewBox="0 0 96 96" aria-hidden="true" className="seal size-24 shrink-0">
+      <path className="seal-arch" pathLength={1} d="M16 88V48a32 32 0 0 1 64 0v40" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" />
+      <g className="seal-ballot"><rect x="34" y="36" width="28" height="36" rx="4" fill="var(--surface)" stroke="currentColor" strokeWidth="3" /><path d="M41 47h14M41 54h14M41 61h8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></g>
+    </svg>
+  )
 }

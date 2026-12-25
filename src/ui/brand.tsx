@@ -46,13 +46,14 @@ export function ReferenceIcon({ name, size = 'md', className }: { name: Referenc
  * Photographie éditoriale. Toujours décorative : l'information est portée par le texte voisin,
  * d'où alt="". Jamais utilisée sur un bulletin de vote.
  */
-export function EditorialImage({ photo, className, position = 'center', eager }: { photo: PhotoId; className?: string; position?: string; eager?: boolean }) {
+export function EditorialImage({ photo, className, position = 'center', eager, media }: { photo: PhotoId; className?: string; position?: string; eager?: boolean; media?: boolean }) {
   return (
     <img
       src={asset(`photos/${photos[photo].file}`)}
       alt=""
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
+      data-media={media ? '' : undefined}
       className={cx('bg-surface2 object-cover', className)}
       style={{ objectPosition: position }}
     />

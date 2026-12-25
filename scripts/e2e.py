@@ -19,34 +19,64 @@ def step(name):
     return deco
 
 def fresh(b, skip=True, **kw):
-    c = b.new_context(locale='fr-FR', reduced_motion='reduce', **{'viewport': {'width': 390, 'height': 844}, **kw})
+    c = b.new_context(locale='fr-FR', **{'reduced_motion': 'reduce', 'viewport': {'width': 390, 'height': 844}, **kw})
     if skip: c.add_init_script("if(!localStorage.getItem('agora.preferences.v1'))localStorage.setItem('agora.preferences.v1','{\"status\":\"passe\"}')")
     p = c.new_page(); p.set_default_timeout(5000); return p
 def go(p, r): p.goto(BASE + '#' + r); p.wait_for_timeout(150)
 btn = lambda p, n, **k: p.get_by_role('button', name=n, **k)
 lnk = lambda p, n, **k: p.get_by_role('link', name=n, **k)
 
-@step('Première visite : cinq écrans, récapitulatif, rien avant validation')
+@step('Questionnaire : cinq questions, avance au toucher, récapitulatif, rien avant validation, écran final')
 def onboarding(b):
-    p = fresh(b, skip=False); p.goto(BASE)
-    btn(p, 'Commencer').click(); p.get_by_text('Santé', exact=True).click(); btn(p, 'Continuer').click()
-    p.get_by_text('Une fois par semaine').click(); btn(p, 'Continuer').click()
-    p.get_by_label('Département').select_option('31'); btn(p, 'Continuer').click()
-    btn(p, 'Continuer').click(); btn(p, 'Continuer').click()
-    expect(p.get_by_text('Haute-Garonne (31)')).to_be_visible()
+    p = fresh(b, skip=False); p.goto(BASE); btn(p, 'Commencer').click()
+    p.get_by_text('Santé', exact=True).click(); expect(p.get_by_text('dès maintenant : 1 dossier')).to_be_visible(); btn(p, 'Continuer').click()
+    p.locator('#bv-dep').fill('toulou'); btn(p, 'Haute-Garonne').click(); btn(p, 'Continuer').click()
+    p.get_by_text('Une fois par semaine').click(); expect(p.locator('h1')).to_contain_text('rappels')
+    btn(p, 'Continuer').click(); btn(p, 'Continuer').click(); expect(p.get_by_text('Haute-Garonne (31)')).to_be_visible()
     assert 'sante' not in (p.evaluate("localStorage.getItem('agora.preferences.v1')") or '')
-    btn(p, 'Enregistrer mes préférences').click(); expect(p.locator('h1')).to_contain_text('Des citoyens.')
-    assert json.loads(p.evaluate("localStorage.getItem('agora.preferences.v1')"))['territory'] == '31'
+    btn(p, 'Modifier : Rythme').click(); p.get_by_text('Une fois par mois').click(); expect(p.locator('h1')).to_contain_text('Vérifiez')
+    btn(p, 'Enregistrer mes préférences').click(); expect(p.locator('h1')).to_contain_text('est prêt'); expect(p.get_by_text("L’accès aux soins")).to_be_visible()
+    btn(p, 'Entrer dans AGORA').click(); expect(p.locator('h1')).to_contain_text('Des citoyens.')
+    d = json.loads(p.evaluate("localStorage.getItem('agora.preferences.v1')")); assert (d['territory'], d['frequency']) == ('31', 'mensuelle')
     go(p, 'notifications'); expect(p.get_by_text('2 initiatives dans le département 31.')).to_be_visible()
-    go(p, 'profil'); expect(p.get_by_text('Haute-Garonne')).to_be_visible()
+    go(p, 'bienvenue'); expect(p.locator('h1')).to_have_text('Vos préférences')
+
+@step('Questionnaire au clavier : les flèches ne font pas avancer ; « Passer » efface la réponse')
+def onboarding_kb(b):
+    p = fresh(b, skip=False); p.goto(BASE); btn(p, 'Commencer').press('Enter')
+    for _ in range(2): btn(p, 'Continuer').press('Enter')
+    p.locator('#freq-mensuelle').focus(); p.keyboard.press('Space'); p.keyboard.press('ArrowDown'); p.wait_for_timeout(600); expect(p.locator('h1')).to_contain_text('rythme')
+    btn(p, 'Continuer').press('Enter'); btn(p, 'Continuer').press('Enter'); btn(p, 'Agent·e du secteur public').click(); btn(p, 'Passer', exact=True).click()
+    btn(p, 'Enregistrer').click(); assert json.loads(p.evaluate("localStorage.getItem('agora.preferences.v1')"))['situation'] is None
 
 @step('Première visite : « moins de 15 ans » non conservé')
 def minor(b):
     p = fresh(b, skip=False); p.goto(BASE); btn(p, 'Commencer').click()
     for _ in range(4): btn(p, 'Continuer').click()
-    p.get_by_label('Secteur').select_option('etudes'); p.get_by_label('Tranche').select_option('moins-15'); btn(p, 'Continuer').click()
+    btn(p, 'En études').click(); btn(p, 'Moins de 15').click(); btn(p, 'Continuer').click()
     btn(p, 'Enregistrer mes préférences').click(); d = json.loads(p.evaluate("localStorage.getItem('agora.preferences.v1')"))
     assert d['age'] is None and d['situation'] is None
+
+@step('Mode clair, sombre, auto : bascule, persistance, conservé en quittant le questionnaire')
+def theme(b):
+    attr = lambda p: p.evaluate("document.documentElement.getAttribute('data-theme')")
+    p = fresh(b, color_scheme='light'); go(p, 'debats'); btn(p, 'Passer en mode sombre').click(); assert attr(p) == 'dark'
+    p.reload(); assert attr(p) == 'dark'; btn(p, 'Passer en mode clair').click(); assert attr(p) == 'light'
+    go(p, 'plus'); p.get_by_role('radio', name='Auto').click(); assert attr(p) is None
+    q = fresh(b, skip=False, color_scheme='light'); q.goto(BASE); btn(q, 'Passer en mode sombre').click(); assert attr(q) == 'dark'; btn(q, 'Quitter').click(); assert attr(q) == 'dark'
+
+@step('« Retour » : la lecture reprend au même endroit ; un lien ouvre en haut')
+def scroll(b):
+    p = fresh(b); go(p, 'actualite'); p.evaluate('scrollTo(0,900)'); p.wait_for_timeout(100); p.locator('main a[href="#article-argent-public"]').click(); p.wait_for_timeout(200)
+    assert p.evaluate('scrollY') == 0; p.go_back(); p.wait_for_timeout(300); y = p.evaluate('scrollY'); assert y > 700, y
+
+@step('Animations actives : navigation rapide sans erreur ni écran bloqué')
+def animated(b):
+    p = fresh(b, reduced_motion='no-preference'); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    p.goto(BASE); p.wait_for_timeout(300)
+    for r in ['actualite', 'debats', 'consultations', 'accueil'] * 2: p.locator(f'.tabbar a[href="#{r}"]').click(); p.wait_for_timeout(70)
+    p.wait_for_timeout(700); expect(p.locator('h1')).to_contain_text('Des citoyens.'); p.locator('main a[href="#dossier-mix-electrique"]').first.click(); p.wait_for_timeout(700)
+    expect(p.locator('h1')).to_have_text('Le mix électrique'); btn(p, 'Enregistrer').click(); expect(p.get_by_role('status').get_by_text('Enregistré')).to_be_visible(); assert not errs, errs
 
 @step('Vote : aucun choix présélectionné, même taille, confirmation, résultat, persistance, retrait')
 def vote(b):
@@ -57,7 +87,7 @@ def vote(b):
     p.get_by_text('Blanc', exact=True).click(); cont.click()
     assert '"ric"' not in (p.evaluate("localStorage.getItem('agora.demo.v1')") or '')
     btn(p, 'Confirmer mon vote').click(); expect(p.get_by_text('Vote enregistré : Blanc')).to_be_visible(); expect(p.get_by_text('231')).to_be_visible()
-    p.reload(); expect(p.get_by_text('visible de vous seul')).to_be_visible(); btn(p, 'Retirer').click(); expect(p.get_by_text('Résultats provisoires masqués')).to_be_visible()
+    p.reload(); expect(p.get_by_text('visible de vous seul').first).to_be_visible(); btn(p, 'Retirer').click(); expect(p.get_by_text('Résultats provisoires masqués')).to_be_visible()
 
 @step('Vote au clavier seul')
 def keyboard(b):
@@ -150,7 +180,7 @@ def audit(b):
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()
-    for f in [onboarding, minor, vote, keyboard, closed, debate, review, proposal, dossier, carte, projet, kit, recherche, erase, offline]: f(b)
+    for f in [onboarding, onboarding_kb, minor, theme, scroll, animated, vote, keyboard, closed, debate, review, proposal, dossier, carte, projet, kit, recherche, erase, offline]: f(b)
     audit(b); b.close()
 for n, ok, d in results: print('OK   ' if ok else 'ÉCHEC', n, ('\n    ' + d) if d else '')
 print(f'{sum(o for _, o, _ in results)}/{len(results)} réussis'); sys.exit(0 if all(o for _, o, _ in results) else 1)

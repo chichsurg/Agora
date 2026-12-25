@@ -58,11 +58,12 @@ export function ArticlePage({ id }: { id: string }) {
   const d = dossiers.find((x) => x.id === a.dossierId)
   return (
     <article className="flex flex-col gap-7">
+      <span aria-hidden="true" className="reading" />
       <PageHeader back={{ href: href('actualite'), label: 'Actualité' }} eyebrow={`${a.kind} · ${pillarOf(a.pillar).short}`} title={a.title}>
         <p className="font-serif text-xl leading-snug text-ink2">{a.lead}</p>
         <div className="flex flex-wrap items-center gap-3"><span className="text-sm text-ink3">{date(a.publishedAt)} · {a.minutes} min</span><DraftBadge /><SaveButton id={`article-${a.id}`} label={a.title} /></div>
       </PageHeader>
-      <figure className="flex flex-col gap-1.5"><EditorialImage photo={a.photo} eager className="h-56 w-full rounded-3xl sm:h-80" /><figcaption className="text-xs text-ink3">Illustration de synthèse, sans valeur documentaire.</figcaption></figure>
+      <figure className="flex flex-col gap-1.5"><EditorialImage photo={a.photo} eager media className="h-56 w-full rounded-3xl sm:h-80" /><figcaption className="text-xs text-ink3">Illustration de synthèse, sans valeur documentaire.</figcaption></figure>
       {a.sections.map((s) => (
         <section key={s.title} className="flex flex-col gap-3">
           <h2 className="font-serif text-2xl font-medium text-ink">{s.title}</h2>

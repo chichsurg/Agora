@@ -35,8 +35,8 @@ function Donut({ tally }: { tally: Tally }) {
           // Le gris BLANC est trop clair pour se détacher seul : un liseré plus soutenu l'entoure.
           const seg = (
             <g key={c}>
-              {c === 'blanc' && <circle cx="70" cy="70" r={R} fill="none" stroke="var(--blanc-edge)" strokeWidth="17" {...dash} />}
-              <circle cx="70" cy="70" r={R} fill="none" stroke={STROKE[c]} strokeWidth={c === 'blanc' ? 15 : 17} {...dash} />
+              {c === 'blanc' && <circle className="seg" cx="70" cy="70" r={R} fill="none" stroke="var(--blanc-edge)" strokeWidth="17" {...dash} />}
+              <circle className="seg" cx="70" cy="70" r={R} fill="none" stroke={STROKE[c]} strokeWidth={c === 'blanc' ? 15 : 17} {...dash} />
             </g>
           )
           offset += len

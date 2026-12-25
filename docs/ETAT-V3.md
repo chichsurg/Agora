@@ -23,6 +23,13 @@
 ## Vérifications
 `npm test`, `npm run build`, `python3 scripts/e2e.py`. L'outil axe ne détecte qu'une partie des problèmes d'accessibilité : un essai avec un lecteur d'écran et avec des utilisateurs reste à faire. Aucun audit de sécurité externe n'a eu lieu.
 
+## Mise à jour du 25 décembre 2026 (soir)
+- Fond blanc en mode clair ; bascule clair, sombre, auto dans l'en-tête, le rail, « Plus », le profil et le questionnaire.
+- Transitions entre écrans, image de carte qui rejoint le bandeau, ouverture animée de l'accueil, chiffres et anneaux animés, bulletin qui entre dans l'arche.
+- Questionnaire : cartes de thèmes, recherche de territoire, avance au toucher, correction depuis le récapitulatif, écran d'arrivée.
+- « Retour » reprend la lecture au même endroit, confirmations brèves, dossiers liés aux thèmes, raccourci « / » pour la recherche.
+- Corrigé : « Passer » à la dernière question gardait les réponses déjà données.
+
 ## Points ouverts
 ### À trancher par le fondateur
 1. Les 13 questions du registre, en commençant par O1 (majorité), O5 (budget) et O6 (moment du contrôle constitutionnel).

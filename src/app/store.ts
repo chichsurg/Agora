@@ -32,6 +32,8 @@ export function useStore(): Persisted {
   )
 }
 
+export const getState = () => state
+
 export const displayName = (s: Persisted) => s.pseudonym.trim() || 'Vous (anonyme)'
 
 // Sélecteurs : fusionnent les données de démonstration et celles de ce navigateur.

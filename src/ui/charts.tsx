@@ -93,7 +93,7 @@ export function Ring({ points, center, unit }: { points: Pt[]; center?: { value:
       <svg viewBox="0 0 140 140" className="size-40 shrink-0 -rotate-90" role="img" aria-label={points.map((p) => `${p.label} : ${fmt(p.value)} ${unit}`).join(' ; ')}>
         {points.map((p, i) => {
           const len = (p.value / n) * C
-          const el = <circle key={p.label} cx="70" cy="70" r={R} fill="none" stroke={RAMP[i % RAMP.length]} strokeWidth="18" strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-off} />
+          const el = <circle key={p.label} className="seg" cx="70" cy="70" r={R} fill="none" stroke={RAMP[i % RAMP.length]} strokeWidth="18" strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-off} />
           off += len
           return el
         })}

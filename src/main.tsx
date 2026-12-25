@@ -2,6 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './app/App'
+import { getState } from './app/store'
+import { applyTheme } from './app/theme'
+
+applyTheme(getState().theme) // avant le premier affichage : pas d'éclair clair en mode sombre
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

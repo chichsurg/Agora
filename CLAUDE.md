@@ -76,6 +76,10 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
   `src/ui/brand.tsx` (`BrandLogo`, `ReferenceIcon`, `EditorialImage`). Deux familles d'images dans `src/data/media.ts` :
   photographies sous licence libre, et illustrations de synthèse tirées des planches du fondateur. Détails et décisions en attente : skill `agora-design`.
 - On reproduit la composition des maquettes, jamais leurs contenus d'exemple (sujets, chiffres, actualités).
+- Mouvement : `src/app/motion.ts` (transitions d'écran et de thème) et `src/index.css`. Court, utile, coupé par
+  `prefers-reduced-motion`. L'animation de confirmation d'un vote est identique pour les trois choix.
+- Affichage : clair, sombre ou auto via `ThemeToggle` et `ThemeSegment` (`src/ui/theme-switch.tsx`). Tester les deux modes.
+- Confirmations brèves : `toast()`. Jamais pour un vote.
 - Accessibilité : cibles tactiles ≥ 44 px, focus visible, libellés, contrastes AA, `prefers-reduced-motion`.
 - Le prototype local n'est pas une plateforme multi-utilisateurs sécurisée : ne jamais le présenter ainsi.
   En version connectée, toute permission se vérifie côté serveur.

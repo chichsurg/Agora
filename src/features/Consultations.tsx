@@ -2,12 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bell, BellOff, Check, EyeOff, SlidersHorizontal } from 'lucide-react'
 import { href } from '../app/router'
 import { actions, useStore } from '../app/store'
-import { consultations, debates } from '../data/demo'
+import { consultations, debates, dossiers } from '../data/demo'
+import { dossierThemes } from '../data/dossiers'
 import { FREQUENCIES, recommend, themeLabel, type ThemeId } from '../domain/preferences'
 import { CHOICES, daysLeft, outcome, phase, total, withVote, type Outcome } from '../domain/tally'
 import type { Choice, Consultation, ConsultationPhase, Point } from '../domain/types'
 import { EditorialImage } from '../ui/brand'
-import { Badge, Banner, Button, Card, CHOICE_LABEL, CHOICE_TONE, cx, date, DemoTag, LinkButton, NotFound, Notice, num, PageHeader, Section, VoteBars } from '../ui/kit'
+import { toast } from '../ui/toast'
+import { Badge, Banner, Button, Card, CHOICE_LABEL, CHOICE_TONE, cx, date, DemoTag, LinkButton, NotFound, Notice, num, PageHeader, Section, VoteBars, VoteSeal } from '../ui/kit'
 
 const PHASE_LABEL: Record<ConsultationPhase, string> = { 'a-venir': 'À venir', ouverte: 'Ouverte', close: 'Close' }
 
@@ -95,6 +97,17 @@ export function ForYou({ columns = 'md:grid-cols-2' }: { columns?: string }) {
           </div>
         )}
       </Section>
+
+      {reco.personalized && (() => {
+        const list = dossiers.filter((d) => dossierThemes[d.id]?.some((t) => prefs.themes.includes(t))).slice(0, 4)
+        return list.length > 0 && (
+          <Section id="dossiers-themes" title="Dossiers sur vos thèmes">
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {list.map((d) => <li key={d.id}><a href={href('dossier', d.id)} className="lift flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card"><EditorialImage photo={d.photo} className="size-16 shrink-0 rounded-xl" /><span><span className="block text-sm text-ink3">{d.theme}</span><span className="font-semibold text-ink">{d.title}</span></span></a></li>)}
+            </ul>
+          </Section>
+        )
+      })()}
 
       {reco.discover.length > 0 && (
         <Section id="a-decouvrir" title="À découvrir" action={
@@ -203,6 +216,7 @@ export function ConsultationPage({ id }: { id: string }) {
   const [revealed, setRevealed] = useState(false)
   const [justVoted, setJustVoted] = useState(false)
   const [moved, setMoved] = useState(false)
+  const [dir, setDir] = useState<'next' | 'prev'>('next')
 
   // À chaque étape : retour en haut et focus sur son titre (clavier, lecteurs d'écran).
   useEffect(() => {
@@ -228,7 +242,7 @@ export function ConsultationPage({ id }: { id: string }) {
     <Arguments key="contre" choice="contre" title="Arguments contre" items={c.argsAgainst} />,
   ]
 
-  const go = (to: StepId) => { setMoved(true); setJustVoted(false); setStep(to) }
+  const go = (to: StepId) => { setDir(steps.indexOf(to) < index ? 'prev' : 'next'); setMoved(true); setJustVoted(false); setStep(to) }
   const canOpen = (st: StepId) => st !== 'confirmer' || (voting && pick !== null)
   const confirm = () => {
     if (!pick) return
@@ -277,7 +291,7 @@ export function ConsultationPage({ id }: { id: string }) {
         </ol>
       </nav>
 
-      <section key={current} aria-labelledby="step-title" className="rise flex flex-col gap-5">
+      <section key={current} aria-labelledby="step-title" data-dir={moved ? dir : undefined} className="step flex flex-col gap-5">
         <h2 id="step-title" tabIndex={-1} className="text-xl font-bold text-ink outline-none">
           <span className="num text-accentink">{index + 1}.</span> {STEP_LABEL[current]}
         </h2>
@@ -288,7 +302,7 @@ export function ConsultationPage({ id }: { id: string }) {
             <div className="flex flex-wrap items-center gap-2">
               {c.themes.map((t) => <Badge key={t} tone="outline">{themeLabel(t)}</Badge>)}
               <DemoTag label="Votes fictifs" />
-              <Button tone="ghost" aria-pressed={followed} onClick={() => actions.toggleFollow(c.id)} className="min-h-11 px-3 text-sm">
+              <Button tone="ghost" aria-pressed={followed} onClick={() => { actions.toggleFollow(c.id); toast(followed ? 'Consultation retirée de vos suivis' : 'Vous suivez cette consultation', followed ? undefined : { label: 'Rappels', to: href('notifications') }) }} className="min-h-11 px-3 text-sm">
                 {followed ? <BellOff size={16} aria-hidden="true" /> : <Bell size={16} aria-hidden="true" />}
                 {followed ? 'Ne plus suivre' : 'Suivre'}
               </Button>
@@ -368,10 +382,13 @@ export function ConsultationPage({ id }: { id: string }) {
           <>
             <div aria-live="polite">
               {justVoted && mine && (
-                <p className="flex items-center gap-3 rounded-2xl bg-surface2 px-4 py-3 font-semibold text-ink">
-                  <span className="pop grid size-8 shrink-0 place-items-center rounded-full bg-ink text-bg"><Check size={18} strokeWidth={3} aria-hidden="true" /></span>
-                  Vote enregistré : {CHOICE_LABEL[mine.choice]}
-                </p>
+                <div className="flex items-center gap-5 rounded-3xl border border-line bg-surface p-5 text-ink shadow-card">
+                  <VoteSeal />
+                  <div className="late">
+                    <p className="font-serif text-xl font-medium">Vote enregistré : {CHOICE_LABEL[mine.choice]}</p>
+                    <p className="mt-1 text-[0.95rem] text-ink2">Visible de vous seul, sur cet appareil. Vous pouvez le modifier jusqu'au {date(c.closesAt)}.</p>
+                  </div>
+                </div>
               )}
             </div>
             {ph === 'ouverte' && !mine && !revealed ? (

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { markForward, withPageTransition } from './motion'
 
 // Routage par ancre simple (#nom ou #nom-identifiant) : fonctionne en PWA,
 // sur un hébergement statique et dans un aperçu Artifact.
@@ -29,8 +30,9 @@ export function href(name: string, id?: string): string {
 }
 
 const subscribe = (cb: () => void) => {
-  window.addEventListener('hashchange', cb)
-  return () => window.removeEventListener('hashchange', cb)
+  const on = () => withPageTransition(cb)
+  window.addEventListener('hashchange', on)
+  return () => window.removeEventListener('hashchange', on)
 }
 
 export function useRoute(): Route {
@@ -39,5 +41,6 @@ export function useRoute(): Route {
 }
 
 export function navigate(to: string) {
+  markForward()
   window.location.hash = to
 }

@@ -1,7 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Bell, BookOpen, ChartColumn, ChevronRight, CircleUserRound, Home as HomeIcon, Images, Landmark, Lightbulb, Link2, Map as MapIcon, Menu, MessageSquareMore, Newspaper, PenLine, ScrollText, Search, ShieldCheck } from 'lucide-react'
 import { href, navigate, useRoute, type Route } from './router'
+import { takeForward, watchLinks } from './motion'
 import { useStore } from './store'
+import { applyTheme } from './theme'
+import { ThemeSegment, ThemeToggle } from '../ui/theme-switch'
+import { Toaster } from '../ui/toast'
 import { cx, NotFound, PageHeader } from '../ui/kit'
 import { BrandLogo } from '../ui/brand'
 import { Home } from '../features/Home'
@@ -73,6 +77,7 @@ function Plus() {
   return (
     <>
       <PageHeader title="Plus" intro="Tous les autres espaces d'AGORA." />
+      <section aria-label="Affichage" className="flex flex-col gap-2.5"><h2 className="eyebrow text-ink3">Affichage</h2><ThemeSegment name="Mode d'affichage" /></section>
       {MORE.map((g) => (
         <section key={g.title} aria-label={g.title} className="flex flex-col gap-2.5">
           <h2 className="eyebrow text-ink3">{g.title}</h2>
@@ -141,21 +146,11 @@ export function App() {
   const key = 'id' in route ? `${route.name}-${route.id}` : route.name
   const tab = tabOf(route)
   const home = route.name === 'accueil'
+  const focus = route.name === 'bienvenue' // questionnaire : navigation masquée, « Quitter » reste visible
   const bare = home || route.name === 'bienvenue' // écrans qui portent eux-mêmes le logo
   const first = useRef(true)
 
-  // Préférence d'affichage : "système" laisse la main au téléphone (ou à l'hôte de l'aperçu).
-  const applied = useRef(false)
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'system') {
-      if (applied.current) root.removeAttribute('data-theme')
-      applied.current = false
-    } else {
-      root.setAttribute('data-theme', theme)
-      applied.current = true
-    }
-  }, [theme])
+  useEffect(() => applyTheme(theme), [theme])
 
   // Première visite : le questionnaire de bienvenue est proposé une fois, depuis l'accueil seulement.
   // Il se quitte en un geste et n'interrompt jamais un lien direct vers une autre page.
@@ -164,29 +159,45 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // À chaque changement d'écran : retour en haut et focus sur le titre (lecteurs d'écran, clavier).
+  // Nouvel écran : haut de page. « Retour » : la lecture reprend où elle en était.
+  // Dans les deux cas, le focus va au titre (lecteurs d'écran, clavier).
+  const scrolls = useRef(new Map<string, number>())
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
+    history.scrollRestoration = 'manual'
+    const stop = watchLinks()
+    const slash = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || (e.target as Element).closest('input, textarea, select')) return
+      e.preventDefault()
+      navigate(href('recherche'))
     }
-    window.scrollTo(0, 0)
-    document.getElementById('page-title')?.focus({ preventScroll: true })
+    document.addEventListener('keydown', slash)
+    return () => { stop(); document.removeEventListener('keydown', slash) }
+  }, [])
+  useEffect(() => {
+    const forward = takeForward()
+    if (first.current) first.current = false
+    else {
+      window.scrollTo(0, forward ? 0 : scrolls.current.get(key) ?? 0)
+      document.getElementById(key === 'recherche' ? 'q' : 'page-title')?.focus({ preventScroll: true })
+    }
+    const save = () => scrolls.current.set(key, window.scrollY)
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
   }, [key])
 
   const isActive = (m: Item) => '#' + route.name === m.to || !!m.also?.includes(route.name)
   const railLink = (active: boolean) =>
-    cx('flex min-h-11 items-center gap-3.5 rounded-xl px-3.5 text-[0.95rem]', active ? 'bg-surface font-bold text-accentink shadow-card' : 'font-medium text-ink2 hover:bg-surface/70')
+    cx('press relative flex min-h-11 items-center gap-3.5 rounded-xl px-3.5 text-[0.95rem]', active ? 'bg-pill/50 font-bold text-accentink shadow-card' : 'font-medium text-ink2 hover:bg-surface/70')
 
   return (
-    <div className="min-h-full lg:pl-60">
+    <div className={cx('min-h-full', !focus && 'lg:pl-60')}>
       <a href="#contenu" onClick={(e) => { e.preventDefault(); document.getElementById('page-title')?.focus() }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
         Aller au contenu
       </a>
 
       {/* Rail latéral (grand écran), composition de REF-14 */}
-      <nav aria-label="Navigation principale" className="fixed inset-y-0 left-0 hidden w-60 flex-col gap-1 overflow-y-auto rail border-r border-line px-4 pt-7 pb-5 lg:flex">
+      {!focus && <nav aria-label="Navigation principale" className="fixed inset-y-0 left-0 rail hidden w-60 flex-col gap-1 overflow-y-auto border-r border-line px-4 pt-7 pb-5 lg:flex">
         <a href={href('accueil')} className="mb-7 self-center rounded-xl p-1" aria-label="AGORA, accueil">
           <BrandLogo variant="stacked" />
         </a>
@@ -194,6 +205,7 @@ export function App() {
           const active = isActive(t)
           return (
             <a key={t.to} href={t.to} aria-current={active ? 'page' : undefined} className={railLink(active)}>
+              {active && <span aria-hidden="true" className="rail-mark" />}
               <t.icon size={20} strokeWidth={1.9} fill={active && t.label === 'Accueil' ? 'currentColor' : 'none'} aria-hidden="true" />
               {t.label}
             </a>
@@ -204,21 +216,23 @@ export function App() {
             <Bell size={20} strokeWidth={1.9} aria-hidden="true" /> Rappels {unread > 0 && <Count n={unread} />}
           </a>
           <a href={href('profil')} aria-current={route.name === 'profil' ? 'page' : undefined} className={railLink(route.name === 'profil')}><CircleUserRound size={20} strokeWidth={1.9} aria-hidden="true" /> Profil</a>
+          <div className="mt-2"><ThemeSegment name="Affichage" compact /></div>
           <p className="mt-2 px-3 text-xs leading-relaxed text-ink3">Prototype : votes et participants fictifs. <a className="font-semibold text-accentink underline" href={href('plus')}>Tous les espaces</a></p>
         </div>
-      </nav>
+      </nav>}
 
       {/* En-tête (mobile). À l'accueil, le hero porte lui-même le logo, comme sur REF-14. */}
       {!bare && (
-        <header className="gutter sticky z-30 flex h-14 items-center justify-between border-b border-line bg-bg/90 backdrop-blur lg:hidden" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
+        <header className="topbar gutter sticky z-30 flex h-14 items-center justify-between border-b border-line bg-bg/90 backdrop-blur lg:hidden" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
           <a href={href('accueil')} className="flex min-h-11 items-center" aria-label="AGORA, accueil">
             <BrandLogo variant="row" />
           </a>
           <div className="flex items-center">
-            <a href={href('regles')} className="mr-1 rounded-full bg-sand/40 px-2.5 py-1 text-xs font-semibold text-ink">Prototype</a>
+            <a href={href('regles')} aria-label="Prototype de démonstration : lire les règles" className="grid min-h-11 place-items-center px-1"><span className="rounded-full bg-sand/40 px-2 py-0.5 text-xs font-semibold text-ink">Démo</span></a>
             <a href={href('recherche')} aria-label="Rechercher" className="grid size-11 place-items-center rounded-full text-ink2 hover:bg-surface2">
               <Search size={22} aria-hidden="true" />
             </a>
+            <ThemeToggle className="text-ink2 hover:bg-surface2" />
             <a href={href('notifications')} aria-label={unread ? `Rappels, ${unread} non lus` : 'Rappels'} className="relative grid size-11 place-items-center rounded-full text-ink2 hover:bg-surface2">
               <Bell size={22} aria-hidden="true" />
               {unread > 0 && <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full border-2 border-bg bg-accent" />}
@@ -227,12 +241,12 @@ export function App() {
         </header>
       )}
 
-      <main id="contenu" className={cx('mx-auto pb-28 lg:pb-16', home ? 'lg:px-6' : 'gutter', widthOf(route))}>
-        <div key={key} className={cx('rise flex flex-col gap-7', home ? 'lg:py-6' : 'py-4 lg:py-8')}>{screen(route)}</div>
+      <main id="contenu" className={cx('mx-auto lg:pb-16', focus ? 'pb-0' : 'pb-28', home ? 'lg:px-6' : 'gutter', widthOf(route))}>
+        <div key={key} className={cx('page flex flex-col gap-7', home ? 'lg:py-6' : 'py-4 lg:py-8')}>{screen(route)}</div>
       </main>
 
       {/* Barre d'onglets (mobile) */}
-      <nav aria-label="Navigation principale" className="gutter fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      {!focus && <nav aria-label="Navigation principale" className="tabbar gutter fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {[...TABS, { id: 'plus', label: 'Plus', icon: Menu, to: href('plus') } as const].map((t) => {
             const active = tab === t.id
@@ -240,7 +254,7 @@ export function App() {
               <li key={t.id}>
                 <a href={t.to} aria-current={active ? 'page' : undefined}
                   className={cx('press relative flex min-h-[3.75rem] flex-col items-center justify-center gap-1 text-[0.72rem]', active ? 'font-bold text-accentink' : 'font-medium text-ink3')}>
-                  {active && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-accent" />}
+                  {active && <span aria-hidden="true" className="tab-mark" />}
                   <t.icon size={23} strokeWidth={1.9} fill={active && t.id === 'accueil' ? 'currentColor' : 'none'} aria-hidden="true" />
                   {t.label}
                 </a>
@@ -248,7 +262,8 @@ export function App() {
             )
           })}
         </ul>
-      </nav>
+      </nav>}
+      <Toaster />
     </div>
   )
 }

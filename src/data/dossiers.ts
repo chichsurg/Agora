@@ -1,4 +1,5 @@
 import type { Dossier } from '../domain/types'
+import type { ThemeId } from '../domain/preferences'
 import { mixElectrique, trajectoireClimat } from './datasets'
 
 // Dossiers des piliers 1, 2, 3 et 5. Brouillons rédigés avec assistance IA, à relire.
@@ -182,3 +183,13 @@ export const pillarDossiers: Dossier[] = [
     ],
   },
 ]
+
+/** Thèmes du questionnaire couverts par chaque dossier. */
+export const dossierThemes: Record<string, ThemeId[]> = {
+  'participation-citoyenne': ['democratie', 'institutions', 'territoires'],
+  'vote-blanc': ['institutions', 'democratie'],
+  'independance-parquet': ['justice', 'institutions'],
+  'acces-aux-soins': ['sante', 'territoires'],
+  'mix-electrique': ['environnement', 'economie'],
+  'adaptation-climat': ['environnement', 'territoires'],
+}

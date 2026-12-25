@@ -8,8 +8,9 @@ import { VISION } from '../data/projet'
 import { statusLabel } from '../domain/proposals'
 import { daysLeft, phase, total, withVote } from '../domain/tally'
 import { asset, BrandLogo, EditorialImage, Logo6R } from '../ui/brand'
-import { ago, DemoTag, LinkButton, num, Reveal, Section } from '../ui/kit'
+import { ago, CountUp, DemoTag, LinkButton, num, Reveal, Section } from '../ui/kit'
 import { recommend, themeLabel } from '../domain/preferences'
+import { ThemeToggle } from '../ui/theme-switch'
 import { ForYou } from './Consultations'
 import { useAlerts } from './Notifications'
 import { PillarCards } from './Projet'
@@ -65,12 +66,16 @@ export function Home() {
         <section aria-labelledby="page-title" className="hero relative isolate order-1 flex min-h-[43rem] flex-col overflow-hidden text-white lg:-mr-[24.25rem] lg:min-h-[35rem] lg:rounded-t-[1.75rem]">
           <img src={asset('photos/hero-dome.jpg')} fetchPriority="high"  alt="" className="hero-photo absolute -z-20 max-w-none object-cover" />
           <div className="hero-veil absolute inset-0 -z-10" />
+          {/* Arches tracées à l'ouverture : langage graphique des planches */}
+          <svg viewBox="0 0 400 400" aria-hidden="true" className="hero-arches" fill="none" stroke="currentColor" strokeWidth="1.2">
+            {[190, 150, 110].map((r, i) => <path key={r} pathLength={1} style={{ '--i': i } as React.CSSProperties} d={`M${200 - r} 400V200a${r} ${r} 0 0 1 ${2 * r} 0v200`} />)}
+          </svg>
 
           {/* Barre haute mobile : menu, logo, recherche */}
-          <div className="gutter grid grid-cols-[2.75rem_1fr_2.75rem] items-start pt-3 lg:hidden" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}>
+          <div className="gutter grid grid-cols-[1fr_auto_1fr] items-start pt-3 lg:hidden" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}>
             <a href={href('plus')} aria-label="Tous les espaces" className="grid size-11 place-items-center rounded-full text-night"><Menu size={26} aria-hidden="true" /></a>
             <a href={href('accueil')} aria-label="AGORA, accueil" className="justify-self-center"><BrandLogo variant="stacked" tone="navy" /></a>
-            <a href={href('notifications')} aria-label={unread ? `Rappels, ${unread} non lus` : 'Rappels'} className="relative grid size-11 place-items-center rounded-full text-night"><Bell size={24} aria-hidden="true" />{unread > 0 && <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full bg-accent" />}</a>
+            <div className="flex justify-self-end"><ThemeToggle className="text-night" /><a href={href('notifications')} aria-label={unread ? `Rappels, ${unread} non lus` : 'Rappels'} className="relative grid size-11 place-items-center rounded-full text-night"><Bell size={24} aria-hidden="true" />{unread > 0 && <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full bg-accent" />}</a></div>
           </div>
 
           {/* Recherche (grand écran) */}
@@ -83,15 +88,15 @@ export function Home() {
               <div className="flex flex-col gap-3">
                 <p className="eyebrow text-white/85">La place publique, réinventée.</p>
                 <h1 id="page-title" tabIndex={-1} className="font-serif text-[2.75rem] leading-[1.04] font-semibold tracking-[-0.015em] outline-none lg:text-[3.5rem]">
-                  Des citoyens.<br />Des idées.<br />Une République<br />à construire.
+                  {['Des citoyens.', 'Des idées.', 'Une République', 'à construire.'].map((l, i) => <span key={l} className="line"><span style={{ '--i': i } as React.CSSProperties}>{l}{' '}</span></span>)}
                 </h1>
-                <p className="text-lg text-white/90">Informez-vous. Débattez. Participez.</p>
+                <p className="hero-in text-lg text-white/90">Informez-vous. Débattez. Participez.</p>
               </div>
               <p className="mt-6 hidden max-w-[13rem] shrink-0 text-lg leading-snug font-medium text-night 2xl:block">
                 « Une démocratie plus ouverte est une société plus forte. »
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="hero-in flex flex-col gap-3 sm:flex-row">
               <LinkButton href={href('debats')} className="h-13 rounded-full! px-8">Explorer les débats</LinkButton>
               <LinkButton href={href('projet')} className="h-13 rounded-full! border border-white/70 bg-transparent px-8 text-white hover:bg-white/10">Découvrir le projet</LinkButton>
             </div>
@@ -199,14 +204,14 @@ export function Home() {
 
         <Section id="h-chiffres" title="En chiffres" action={<DemoTag />}>
           <dl className="grid grid-cols-2 gap-3">
-            {[
-              [num(participations), 'participations aux consultations'],
-              [String(open.length), 'consultations ouvertes'],
-              [String(args.length), 'arguments publiés'],
-              [String(proposals.length), 'propositions déposées'],
-            ].map(([v, l]) => (
+            {([
+              [participations, 'participations aux consultations'],
+              [open.length, 'consultations ouvertes'],
+              [args.length, 'arguments publiés'],
+              [proposals.length, 'propositions déposées'],
+            ] as [number, string][]).map(([v, l]) => (
               <div key={l} className="rounded-2xl bg-surface2 p-4">
-                <dd className="num font-serif text-3xl font-medium text-ink">{v}</dd>
+                <dd className="num font-serif text-3xl font-medium text-ink"><CountUp value={v} /></dd>
                 <dt className="mt-1 text-sm text-ink2">{l}</dt>
               </div>
             ))}
