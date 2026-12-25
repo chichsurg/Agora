@@ -89,6 +89,8 @@ Principe : nous n'avons pas besoin d'être d'accord pour réfléchir ensemble.
 - `npm test` — tests unitaires (Vitest). `npm run typecheck`. `npm run build`.
 - `python3 scripts/e2e.py` — parcours, accessibilité (axe) et débordements sur le site compilé (voir l'en-tête du script).
 - `npm run docs:bible` — régénère la bible. `python3 scripts/export-social.py` — exporte le kit social dans `docs/social/`.
+- Vidéo de présentation (9:16, 60 s) : `video/index.html` (animation), puis `python3 video/musique.py` et `python3 video/rendu.py film`.
+  Le MP4 sort hors du dépôt (`/tmp/film` ou `$SORTIE`) : ne pas le commiter. `film 3` ne refait que le groupe 3. Tout chiffre de vote y reste marqué « Exemple théorique ».
 - `npm run build:artifact` — produit `dist-artifact/agora.html`, page autonome.
 
 ## Aperçu sur iPhone
